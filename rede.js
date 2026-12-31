@@ -31,15 +31,15 @@ function servidor(de,m){
 }
 const novo=()=>({vida:100,ult:0,pos:null});
 alvos.forEach(a=>{a.m.visible=false;a.volta=Infinity});
-const rival={m:new T.Mesh(new T.CylinderGeometry(.45,.45,1.9,10),new T.MeshLambertMaterial({color:'#3fa9ff'})),hp:1e9,volta:Infinity,tiro:Infinity},destino=new T.Vector3();
-rival.m.visible=false;cena.add(rival.m);alvos.push(rival);
+const rival={m:new T.Mesh(new T.CylinderGeometry(.45,.45,1.9,10),new T.MeshBasicMaterial({visible:false})),hp:1e9,volta:Infinity,tiro:Infinity},destino=new T.Vector3();
+const corpo=criarBoneco();corpo.position.y=-.95;rival.m.add(corpo);rival.m.visible=false;cena.add(rival.m);alvos.push(rival);
 const risco0=risco;risco=(de,ate)=>{risco0(de,ate);env({t:'tiro',de,ate})};
 const sig=q=>q.m+','+q.rot+','+q.hp;
 function renascer(){fechar(0);p.set(2,0,id?30:2);yaw=id?Math.PI:0;vy=0;vida=100;armas.forEach(w=>w.pente=w.max)}
 function receber(q){if(ed&&ed.q.k===q.k)fechar(ed.q.m);pecas.set(q.k,q);enviado.set(q.k,sig(q))}
 function tratar(m){
   if(m.t==='oi'){id=m.id;pontos=m.placar[id];fechar(0);pecas.clear();enviado.clear();m.pecas.forEach(receber);redesenhar();renascer()}
-  else if(m.t==='pos'){destino.set(m.x,m.y+.95,m.z);if(!rival.m.visible){rival.m.position.copy(destino);rival.m.visible=true}}
+  else if(m.t==='pos'){destino.set(m.x,m.y+.95,m.z);rival.m.rotation.y=m.yaw;if(!rival.m.visible){rival.m.position.copy(destino);rival.m.visible=true}}
   else if(m.t==='tiro')risco0(new T.Vector3().copy(m.de),new T.Vector3().copy(m.ate));
   else if(m.t==='peca'){receber(m.q);redesenhar()}
   else if(m.t==='quebra'){if(ed&&ed.q.k===m.k)fechar(0);pecas.delete(m.k);enviado.delete(m.k);redesenhar()}
@@ -91,6 +91,6 @@ setInterval(()=>{
   for(const k of enviado.keys())if(!pecas.has(k)){enviado.delete(k);env({t:'quebra',k})}
 },33);
 let antes=performance.now();
-requestAnimationFrame(function suave(t){rival.m.position.lerp(destino,1-Math.pow(.7,Math.max(0,t-antes)*.06));antes=t;requestAnimationFrame(suave)});
+requestAnimationFrame(function suave(t){rival.m.position.lerp(destino,1-Math.pow(.7,Math.max(0,t-antes)*.06));corpo.andar(rival.m.position.x,rival.m.position.z,Math.min(.05,Math.max(.001,(t-antes)/1000)));antes=t;requestAnimationFrame(suave)});
 criar();
 })();

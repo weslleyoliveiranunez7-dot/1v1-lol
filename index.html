@@ -48,7 +48,7 @@ body:not(.toque) #pulo{display:none}
 const S=4,H=3,R=.4,MAX=600,T=THREE,$=s=>document.querySelector(s);
 const toque=matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('toque',toque);
-$('#ajuda').textContent=toque?'Segure uma peça pra construir. Mire e toque em Editar; arraste pelos blocos e solte.':'WASD anda, espaço pula, 1 a 4 peças, 5 rifle, 6 doze. Clique constrói ou atira. E edita, R reseta ou recarrega.';
+$('#ajuda').textContent=toque?'Toque na tela para colocar; toque numa peça para retirar. Mire e toque em Editar; arraste pelos blocos e solte.':'WASD anda, espaço pula, 1 a 4 peças, 5 rifle, 6 doze. Clique constrói ou atira, botão direito retira. E edita, R reseta ou recarrega.';
 const ren=new T.WebGLRenderer({antialias:!toque,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,toque?1:1.25);ren.setPixelRatio(pr);const tudo=$('#tudo');tudo.prepend(ren.domElement);let girado=false,L=1,A=1;
 const cena=new T.Scene();function textura(w,h,pintarT){const c=document.createElement('canvas');c.width=w;c.height=h;pintarT(c.getContext('2d'));return new T.CanvasTexture(c)}
@@ -83,13 +83,35 @@ const linhaPos=new T.BufferAttribute(new Float32Array(MAX*9*24*3),3).setUsage(T.
 let pts=[];const vt=new T.Vector3();
 const fantasma=new T.Mesh(geos[0],new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}));cena.add(fantasma);
 
-const boneco=new T.Group();
-function parte(g,c,y,z=0){const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c}));m.position.set(0,y,z);boneco.add(m)}
-parte(new T.CylinderGeometry(.25,.42,1,8),'#ff6f59',.8);
-parte(new T.SphereGeometry(.3,10,8),'#3b2a4a',1.6);
-parte(new T.BoxGeometry(.34,.12,.1),'#ffe28a',1.63,.27);
-parte(new T.BoxGeometry(.5,.3,.4),'#3b2a4a',.15);
-cena.add(boneco);
+const matAzul=new T.MeshLambertMaterial({color:'#6f9ee8'}),matEscuro=new T.MeshLambertMaterial({color:'#2b3f73'}),matArma=new T.MeshLambertMaterial({color:'#20222c'});
+function criarBoneco(){
+  const g=new T.Group();
+  function no(pai,geo,mat,x,y,z){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);pai.add(m);return m}
+  const caixa=(pai,w,h,d,mat,x,y,z)=>no(pai,new T.BoxGeometry(w,h,d),mat,x,y,z);
+  const tubo=(pai,r1,r2,h,mat,x,y,z)=>no(pai,new T.CylinderGeometry(r1,r2,h,8),mat,x,y,z);
+  const junta=(x,y)=>{const j=new T.Group();j.position.set(x,y,0);g.add(j);return j};
+  tubo(g,.33,.24,.42,matAzul,0,1.27,0);tubo(g,.23,.23,.14,matEscuro,0,1,0);tubo(g,.24,.27,.18,matAzul,0,.86,0);
+  tubo(g,.1,.1,.12,matEscuro,0,1.53,0);tubo(g,.17,.2,.3,matAzul,0,1.73,0);caixa(g,.24,.07,.05,matEscuro,0,1.75,.18);
+  const pernas=[-.15,.15].map(x=>{const j=junta(x,.82);
+    tubo(j,.14,.11,.38,matAzul,0,-.19,0);no(j,new T.SphereGeometry(.1,8,6),matEscuro,0,-.4,0);
+    tubo(j,.11,.08,.36,matAzul,0,-.59,0);caixa(j,.18,.1,.3,matEscuro,0,-.77,.05);return j});
+  for(const lado of[-1,1]){
+    const j=junta(lado*.38,1.39);no(j,new T.SphereGeometry(.13,8,6),matEscuro,0,0,0);
+    tubo(j,.09,.08,.34,matAzul,0,-.19,0);
+    const ante=tubo(j,.08,.07,.32,matAzul,-lado*.07,-.38,.14);ante.rotation.x=-1.25;
+    j.rotation.x=-.2;
+  }
+  caixa(g,.1,.16,.75,matArma,.2,1.04,.4);caixa(g,.06,.06,.35,matArma,.2,1.07,.93);caixa(g,.07,.2,.1,matArma,.2,.9,.3);
+  let passo=0,ux=0,uz=0;
+  g.andar=(x,z,dt)=>{
+    const d=Math.hypot(x-ux,z-uz);ux=x;uz=z;
+    const anda=d>dt&&d<2;if(anda)passo+=d*2.2;
+    const alvo=anda?Math.sin(passo)*.7:0,k=Math.min(1,dt*18);
+    pernas[0].rotation.x+=(alvo-pernas[0].rotation.x)*k;pernas[1].rotation.x+=(-alvo-pernas[1].rotation.x)*k;
+  };
+  return g;
+}
+const boneco=criarBoneco();cena.add(boneco);
 
 const pecas=new Map(),grade=new Map(),VAZIO=[];
 const cel=(x,z)=>grade.get((x+4096)*8192+z+4096)||VAZIO;
@@ -164,6 +186,10 @@ function marcar(x,y){
   if(!ed.feitos.has(i)){ed.feitos.add(i);ed.m^=1<<i;pintar()}
   return true;
 }
+function retirar(x,y){
+  const h=mirar(x,y,malhas).find(h=>h.point.distanceTo(p)<14);if(!h)return false;
+  pecas.delete(h.object.ids[h.instanceId].k);redesenhar();return true;
+}
 $('#editar').onpointerdown=e=>{e.preventDefault();editar()};
 $('#ok').onpointerdown=e=>{e.preventDefault();fechar(ed.m)};
 $('#reset').onpointerdown=e=>{e.preventDefault();fechar(0)};
@@ -217,7 +243,7 @@ tela.onpointerdown=e=>{
     jid=e.pointerId;jx=x;jy=y;joyEl.style.cssText=`display:block;left:${jx}px;top:${jy}px`;
   }else{
     oid=e.pointerId;ox=x;oy=y;
-    if(e.pointerType==='mouse'){segurando=true;try{const r=tela.requestPointerLock();r&&r.catch(()=>{})}catch(_){}}
+    if(e.pointerType==='mouse'){segurando=e.button===0;try{const r=tela.requestPointerLock();r&&r.catch(()=>{})}catch(_){}}
   }
   tela.setPointerCapture(e.pointerId);
 };
@@ -237,6 +263,20 @@ tela.onpointerup=tela.onpointercancel=e=>{
   if(e.pointerId===oid)oid=null;
   if(e.pointerType==='mouse')segurando=false;
 };
+const cliques=new Map();
+tela.addEventListener('pointerdown',e=>{
+  if(ed||tipo>3)return;
+  const [x,y]=local(e);
+  if(e.pointerType==='mouse'){if(e.button===2){segurando=false;const preso=!!document.pointerLockElement;retirar(preso?L/2:x,preso?A/2:y)}}
+  else cliques.set(e.pointerId,{x,y,t:performance.now()});
+});
+tela.addEventListener('pointerup',e=>{
+  const c=cliques.get(e.pointerId);cliques.delete(e.pointerId);if(!c||ed||tipo>3)return;
+  const [x,y]=local(e);
+  if(performance.now()-c.t<250&&Math.hypot(x-c.x,y-c.y)<12&&!retirar(x,y))construir();
+});
+tela.addEventListener('pointercancel',e=>cliques.delete(e.pointerId));
+tela.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',e=>{if(document.pointerLockElement)olhar(e.movementX,e.movementY,.0025)});
 
 const prMax=pr;let ult=performance.now(),q0=0,t0=ult,pico=60,bons=0;
@@ -252,7 +292,7 @@ function quadro(t){
   if(segurando)tipo<4?construir():atirar();
   combate(dt);
   if(ed&&eid!==null&&document.pointerLockElement)marcar(L/2,A/2);
-  boneco.position.copy(p);boneco.rotation.y=yaw;sombra.position.set(p.x,solo(p.x,p.z,p.y)+.03,p.z);
+  boneco.position.copy(p);boneco.rotation.y=yaw;boneco.andar(p.x,p.z,dt);sombra.position.set(p.x,solo(p.x,p.z,p.y)+.03,p.z);
   const cp=Math.cos(pitch),sp=Math.sin(pitch);
   cam.position.set(p.x-s*cp*5-c*.9,Math.max(.3,p.y+2.3-sp*5),p.z-c*cp*5+s*.9);
   cam.lookAt(cam.position.x+s*cp,cam.position.y+sp,cam.position.z+c*cp);
