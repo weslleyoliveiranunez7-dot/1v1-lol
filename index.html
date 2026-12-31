@@ -44,6 +44,7 @@ body:not(.toque) #pulo{display:none}
 <div id="edicao"><button id="ok">Confirmar</button><button id="reset">Resetar</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="som.js"></script>
 <script>
 const S=4,H=3,R=.4,MAX=600,T=THREE,$=s=>document.querySelector(s);
 const toque=matchMedia('(pointer:coarse)').matches;
@@ -139,7 +140,7 @@ const obj=new T.Object3D();
 function construir(){
   const q=alvo();
   if(ed||pecas.has(q.k)||pecas.size>=MAX)return;
-  q.m=0;pecas.set(q.k,q);redesenhar();
+  q.m=0;pecas.set(q.k,q);redesenhar();Som.construir();
 }
 const lado=t=>t?2:3;
 function posBloco(t,i){const n=lado(t),c=i%n-(n-1)/2,r=Math.floor(i/n)-(n-1)/2;return t?[c*S/2,0,r*S/2]:[c*S/3,r*H/3,0]}
@@ -316,13 +317,14 @@ function atirar(){
   const w=armas[tipo-4];if(!w||ed||cadencia>0||recArma===w)return;
   if(!w.pente)return recarregar();
   recArma=null;w.pente--;cadencia=w.espera;
+  Som.tiro(tipo===5);
   raio.near=4.8;const h=mirar(L/2,A/2,malhas.concat(alvos.filter(a=>a.m.visible).map(a=>a.m)))[0];raio.near=0;
   const de=p.clone();de.y+=1.3;
   const fim=h?h.point:raio.ray.at(80,new T.Vector3());risco(de,fim);
   if(!h||de.distanceTo(h.point)>w.alcance)return;
   const a=alvos.find(a=>a.m===h.object);
-  if(a){a.hp-=w.dano;$('#mira').style.background='#ff2a4d';setTimeout(()=>$('#mira').style.background='',120);if(a.hp<=0){a.m.visible=false;a.volta=3;pontos++}}
-  else{const q=h.object.ids[h.instanceId];q.hp=(q.hp??150)-w.dano;if(q.hp<=0){pecas.delete(q.k);redesenhar()}}
+  if(a){a.hp-=w.dano;Som.acerto();$('#mira').style.background='#ff2a4d';setTimeout(()=>$('#mira').style.background='',120);if(a.hp<=0){a.m.visible=false;a.volta=3;pontos++}}
+  else{const q=h.object.ids[h.instanceId];Som.acertoPeca();q.hp=(q.hp??150)-w.dano;if(q.hp<=0){pecas.delete(q.k);redesenhar()}}
 }
 function combate(dt){
   cadencia-=dt;flash-=dt;if(flash<=0)rastro.visible=false;
@@ -333,10 +335,11 @@ function combate(dt){
     a.tiro=1.5+Math.random();
     const de=a.m.position.clone(),ate=p.clone();ate.y+=1.1;
     const d=de.distanceTo(ate);if(d>50)continue;
+    Som.tiro(false,.5*(1-d/60));
     raio.set(de,ate.clone().sub(de).normalize());
     const h=raio.intersectObjects(malhas)[0];
     if(h&&h.distance<d){risco(de,h.point);continue}
-    risco(de,ate);vida-=8;
+    risco(de,ate);vida-=8;Som.dano();
     if(vida<=0){vida=100;fechar(0);p.set(2,0,2);vy=0;armas.forEach(w=>w.pente=w.max)}
   }
   const w=armas[tipo-4];
