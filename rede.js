@@ -2,7 +2,7 @@
 (()=>{
 const MAX_J=8,SALAS=6,META=5,PRE='gradearena-v2-';
 const CORES=['#6f9ee8','#e8334f','#4fc27a','#f2b134','#b06ae0','#38c6c6','#ff8a50','#e86fb0'];
-const ARMAS={4:{dano:30,espera:120,alc:125},5:{dano:90,espera:700,alc:23}};
+const ARMAS={4:{dano:30,espera:120,alc:125},5:{dano:90,espera:700,alc:23},6:{dano:50,espera:350,alc:7}};
 const url=new URL(location.href);
 let peer=null,conn=null,host=false,pronto=false,id=0,sala='',morto=false,S=null,geracao=0,busca=null;
 const rivais=new Map(),enviado=new Map(),bots=alvos.slice();
@@ -13,10 +13,18 @@ botsLigados(false);
 
 // ---------- interface ----------
 const css=document.createElement('style');
-css.textContent='#lobby{position:absolute;inset:0;background:#3b2a4af5;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px}#lobby div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:440px}#lobby button{position:static;height:34px}#lobby input{font:inherit;width:130px;height:30px;border-radius:10px;border:2px solid #fff4e0aa;background:#0004;color:inherit;text-align:center;user-select:text;-webkit-user-select:text}#salas button{width:210px}#msg{min-height:18px}';
+css.textContent=`#lobby{position:absolute;inset:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:12px 28px;padding:10px;background:linear-gradient(160deg,#2a1650b0,#0d0820e0),url(img/tela2.jpg) center/cover}
+#lobby>div{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:min(300px,100%)}
+#lobby .marca{align-items:center;gap:6px}#lobby .marca img{width:100%;max-height:100px;object-fit:contain}#lobby .titulo{font-size:26px}
+#lobby .painel{background:#0004;border:1px solid #fff4e033;border-radius:16px;padding:12px;box-sizing:border-box}
+#lobby .linha{display:flex;gap:6px;align-items:center}#lobby .linha>*{flex:1;min-width:0}
+#lobby button{position:static;height:36px;min-width:0;cursor:pointer}#lobby button:disabled{opacity:.4}
+#lobby .principal{width:100%;height:46px;font-size:18px;font-weight:900;border:0;background:linear-gradient(90deg,#ff6f59,#ffb03a);color:#2a1a35}
+#lobby input{font:inherit;width:100%;height:34px;box-sizing:border-box;border-radius:10px;border:2px solid #fff4e066;background:#0005;color:inherit;text-align:center;user-select:text;-webkit-user-select:text}
+#salas{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-height:36px}#salas button{font-size:12px;overflow:hidden;white-space:nowrap}#msg{min-height:18px;text-align:center}`;
 document.head.append(css);
 const lobby=document.createElement('section');lobby.id='lobby';
-lobby.innerHTML='<b>GRADE ARENA</b><div><input id="nome" maxlength="12" placeholder="Seu nome"></div><div><button id="criarPub">Criar sala pública</button><button id="criarPriv">Criar sala privada</button></div><div><input id="codigo" maxlength="8" placeholder="Código"><button id="entrarCod">Entrar</button><button id="treino">Treinar</button></div><div><b>Salas abertas</b><button id="atualizar">Atualizar</button></div><div id="salas"></div><div id="msg"></div>';
+lobby.innerHTML=`<div class="marca">${Carga.logo}<input id="nome" maxlength="12" placeholder="Seu nome" aria-label="Seu nome"><button id="treino" class="principal">▶ TREINAR</button><div class="linha" style="width:100%"><button id="criarPub">Sala pública</button><button id="criarPriv">Sala privada</button></div></div><div class="painel"><div class="linha"><input id="codigo" maxlength="8" placeholder="Código da sala" aria-label="Código da sala"><button id="entrarCod">Entrar</button></div><div class="linha"><b>Salas abertas</b><button id="atualizar" style="flex:0 0 auto">↻ Atualizar</button></div><div id="salas"></div><div id="msg"></div></div>`;
 tudo.append(lobby);
 lobby.addEventListener('keydown',e=>e.stopPropagation());
 const el=s=>lobby.querySelector(s),msg=t=>el('#msg').textContent=t;
@@ -30,11 +38,10 @@ sair.onclick=()=>{url.searchParams.delete('sala');location.href=url};
 function meuNome(){const n=el('#nome').value.trim().slice(0,12)||'Jogador '+Math.floor(Math.random()*90+10);try{localStorage.setItem('gradearena-nome',n)}catch(_){}return n}
 
 // ---------- espectador: quem foi eliminado só assiste ----------
-const construir0=construir,atirar0=atirar,editar0=editar,retirar0=retirar;
+const construir0=construir,atirar0=atirar,editar0=editar;
 construir=()=>{if(!morto)construir0()};
 atirar=()=>{if(!morto)atirar0()};
 editar=()=>{if(!morto)editar0()};
-retirar=(x,y)=>morto?true:retirar0(x,y);
 function setMorto(v){morto=v;boneco.visible=!v;if(v){fechar(0);segurando=false}}
 
 // ---------- rivais ----------
@@ -158,16 +165,17 @@ const sig=q=>q.m+','+q.rot+','+q.hp;
 // ---------- salas ----------
 const temRede=()=>window.Peer?true:(msg('Sem multiplayer (PeerJS não carregou). Só o treino funciona.'),false);
 function soltar(){geracao++;if(busca){busca.destroy();busca=null}if(peer){peer.destroy();peer=null}}
-function voltar(texto){soltar();pronto=false;conn=null;S=null;url.searchParams.delete('sala');history.replaceState(null,'',url);lobby.style.display='flex';convite.style.display=sair.style.display='none';msg(texto)}
+function voltar(texto){soltar();Carga.esconder();pronto=false;conn=null;S=null;url.searchParams.delete('sala');history.replaceState(null,'',url);lobby.style.display='flex';convite.style.display=sair.style.display='none';msg(texto)}
 function dentro(chave){
-  sala=chave;pronto=true;lobby.style.display='none';document.activeElement&&document.activeElement.blur();
+  Carga.esconder(500);sala=chave;pronto=true;lobby.style.display='none';document.activeElement&&document.activeElement.blur();
   url.searchParams.set('sala',chave);history.replaceState(null,'',url);
-  convite.style.display=sair.style.display='block';$('#limpar').style.display='none';botsLigados(false);
+  convite.style.display=sair.style.display='block';botsLigados(false);
 }
 function criar(publica,n=0){
-  if(!temRede())return;soltar();msg('Criando sala...');
+  if(!temRede())return;soltar();msg('');Carga.mostrar('Criando sala...');
   const chave=publica?'pub'+n:Math.random().toString(36).slice(2,8),nome=meuNome(),g=geracao;
   const eu=peer=new Peer(PRE+chave);
+  setTimeout(()=>{if(g===geracao&&!pronto)voltar('Não conectou. Tente de novo.')},12000);
   eu.on('open',()=>{
     if(g!==geracao||pronto)return;
     host=true;S={j:new Map([[0,{id:0,nome,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo:true}]]),pecas:new Map(),fase:'espera'};
@@ -192,7 +200,7 @@ function criar(publica,n=0){
   });
 }
 function entrar(chave){
-  if(!temRede())return;soltar();msg('Entrando...');
+  if(!temRede())return;soltar();msg('');Carga.mostrar('Entrando na sala...');
   const g=geracao,eu=peer=new Peer();host=false;
   const limite=setTimeout(()=>{if(g===geracao&&!pronto)voltar('Não conectou. Tente de novo.')},12000);
   eu.on('open',()=>{
@@ -228,7 +236,7 @@ el('#criarPub').onclick=()=>criar(true);
 el('#criarPriv').onclick=()=>criar(false);
 el('#entrarCod').onclick=()=>{const c=el('#codigo').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');c?entrar(c):msg('Digite o código')};
 el('#atualizar').onclick=procurar;
-el('#treino').onclick=()=>{soltar();lobby.style.display='none';sair.style.display='block';botsLigados(true)};
+el('#treino').onclick=()=>{Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='block';botsLigados(true)};
 
 setInterval(()=>{
   if(!pronto)return;

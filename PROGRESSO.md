@@ -1,4 +1,4 @@
-# Grade Arena (1v1-lol): progresso
+# Battlegrounds (1v1-lol): progresso
 
 ## Arquivos
 - index.html: jogo (Three.js r128 via CDN)
@@ -21,3 +21,12 @@
 
 ## Para continuar em outra IA
 Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
+
+## Atualização: HUD e picareta
+- HUD novo (minimapa, vida, abates, barra de itens, botões redondos)
+- Peças só são destruídas por tiro ou picareta
+- Botão de editar perto da parede; parede em 6 partes (3x2)
+- Falta testar no aparelho
+- Modelos novos do personagem, rifle, 12 e picareta
+- Menu novo com logo e telas de carregamento
+- Logo e 3 telas de carregamento do autor em img/ (enviar a pasta junto)
