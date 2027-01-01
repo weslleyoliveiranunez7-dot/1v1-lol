@@ -53,18 +53,18 @@ REGRAS OBRIGATÓRIAS
 - Não gerar ZIP sem pedido.
 
 ESTADO
-Etapa atual: 1 - Fundação (arquivos criados; falta validar no GitHub Actions).
-Última concluída: 0. Etapa 1 autorizada em 01/01/2027.
-Próxima: 2 - Núcleo do cliente (só com autorização, após o Actions passar).
+Etapa atual: 2 - Núcleo do cliente (código escrito; falta build e teste em aparelho).
+Etapa 1: criada, mas o GitHub Actions ainda não foi confirmado pelo dono.
+Próxima: 3 - Servidor autoritativo (só com autorização e etapa 2 aprovada).
 
-FEITO NA ETAPA 1
-Workspaces client/, server/, shared/; configs TS; 1 teste; workflow do Pages
-(jogo antigo em /, cliente novo em /novo/). Versões: TypeScript 6.0.3, Vite 8.4.2,
-Node 26 no CI. Comandos: npm install; npm run typecheck; npm test; npm run build.
+FEITO NA ETAPA 2
+shared/src/movement.ts (andar, correr, pular, agachar, deslizar; testado),
+client/src/{core,player,audio}, toque/teclado/mouse, contador de FPS.
 
-FALTA NA ETAPA 1
-Rodar npm install e build (sem rede no ambiente da IA); abrir o jogo antigo
-publicado; lint (não incluído); package-lock.json; tag Git legado-v1.
+FALTA
+npm install, build, typecheck com os tipos reais do three (0.185.0); PC e celular.
+Fora desta etapa: escalar, trampolim, dano de queda, colisão com peças, pulo
+duplo, esquiva, correr travado, joystick visível, sons de combate.
 
 ETAPAS
 0 Auditoria            1 Fundação             2 Núcleo do cliente
@@ -111,3 +111,4 @@ HISTÓRICO
 01/01/2027 - Auditoria do ZIP. node --check OK nos 16 .js; mo.ts compilado
 equivale a mo.js. Jogo não executado. Nenhum original alterado.
 01/01/2027 - Etapa 1: estrutura criada. typecheck e teste OK localmente; build não testado.
+01/01/2027 - Etapa 2: núcleo do cliente escrito; testes de movimento locais.
