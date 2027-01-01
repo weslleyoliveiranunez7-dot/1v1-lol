@@ -251,7 +251,7 @@ requestAnimationFrame(function suave(t){
   const dt=Math.min(.05,Math.max(.001,(t-antes)/1000)),k=1-Math.pow(.7,dt*60);antes=t;
   for(const r of rivais.values()){
     const dif=r.giro-r.m.rotation.y;r.m.position.lerp(r.destino,k);r.m.rotation.y+=Math.atan2(Math.sin(dif),Math.cos(dif))*k;
-    r.corpo.andar(r.m.position.x,r.m.position.z,dt);
+    r.corpo.andar(r.m.position.x,r.m.position.z,dt,r.m.position.y);
   }
   if(morto){const r=[...rivais.values()].find(r=>r.m.visible);if(r){p.set(r.m.position.x,r.m.position.y-.95,r.m.position.z);vx=vy=vz=0}}
   requestAnimationFrame(suave);

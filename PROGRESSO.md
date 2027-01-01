@@ -17,7 +17,6 @@
 ## Falta
 - Testar em aparelhos reais (lobby, conexão, 3+ jogadores, tela pequena)
 - Se o dono sair, a sala fecha (não há troca de dono)
-- Pose de pulo nos rivais
 
 ## Para continuar em outra IA
 Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
@@ -30,3 +29,10 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 - Modelos novos do personagem, rifle, 12 e picareta
 - Menu novo com logo e telas de carregamento
 - Logo e 3 telas de carregamento do autor em img/ (enviar a pasta junto)
+
+## Atualização: fluidez e movimentos
+- Aceleração/freio, menos controle no ar, correr (joystick até o fim para a frente, ou Shift)
+- Pulo com tolerância (antes de pousar e logo após a beirada)
+- Câmera suaviza a altura, não atravessa peças e abre ao correr
+- Animação de corrida, pulo, queda e respiração (rivais também)
+- Falta: testar no aparelho; depois deslizar, agachar, escalar beirada
