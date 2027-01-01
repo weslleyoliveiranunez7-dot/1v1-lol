@@ -18,3 +18,4 @@ const servidor = defineServer({
 await servidor.listen(porta);
 for (const id of SERVIDORES) await matchMaker.createRoom('mundo', { id });
 console.log(`Servidor na porta ${porta}`);
+console.log(process.env.SUPABASE_SECRET_KEY && process.env.SUPABASE_URL ? 'Progresso: salvando no banco' : 'Progresso: NÃO está sendo salvo (faltam os segredos)');
