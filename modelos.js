@@ -30,7 +30,15 @@ const FAZ={
   perfil(a,preto,.042,[[.13,-.045],[.22,-.045],[.25,-.13],[.32,-.22],[.25,-.255],[.17,-.17],[.14,-.1]]);
   perfil(a,madeira,.072,[[.3,-.035],[.56,-.025],[.56,.035],[.3,.04]]);
   cil(a,madeira,.025,.3,.52,.068);cil(a,aco,.015,.52,.9,.035);cil(a,preto,.012,.52,.7,.07);cil(a,preto,.023,.9,.98,.035);
-  caixa(a,preto,.014,.07,.018,0,.07,.84);caixa(a,preto,.032,.024,.05,0,.108,.27);caixa(a,polido,.006,.012,.09,-.034,.038,.1);gatilho(a)},
+  caixa(a,preto,.014,.07,.018,0,.07,.84);caixa(a,preto,.032,.024,.05,0,.108,.27);caixa(a,polido,.006,.012,.09,-.034,.038,.1);
+  cil(a,preto,.021,.9,.915,.035);cil(a,preto,.021,.945,.96,.035);cil(a,aco,.022,.68,.72,.05);   // freio de boca e bloco de gás
+  for(const x of[-.014,.014])caixa(a,preto,.005,.04,.012,x,.095,.84);                            // protetor da mira
+  caixa(a,preto,.008,.018,.02,-.011,.112,.27);caixa(a,preto,.008,.018,.02,.011,.112,.27);         // alça de mira
+  cil(a,polido,.007,-.01,.02,.04,-.048);caixa(a,polido,.022,.008,.008,-.044,.04,.005);            // alavanca do ferrolho
+  for(const z of[-.02,.04,.2,.26])cil(a,polido,.005,z,z+.006,-.015,-.033);                        // rebites
+  for(let k=0;k<4;k++)caixa(a,aco,.046,.006,.06,0,-.09-k*.038,.19+k*.022).rotation.x=-.25-k*.14;  // nervuras do carregador
+  caixa(a,preto,.05,.17,.012,0,-.04,-.375);for(const z of[.34,.38,.42])caixa(a,preto,.076,.006,.014,0,.012,z);
+  gatilho(a)},
 5(a){ // escopeta de bomba
   const bomba=cil(a,madeira,.038,-.1,.1,-.012,0);bomba.position.z=.42;
   for(let i=0;i<5;i++){const r=no(bomba,new T.TorusGeometry(.039,.004,6,18),preto,0,-.07+i*.035,0);r.rotation.x=Math.PI/2}
@@ -38,7 +46,9 @@ const FAZ={
   cil(a,aco,.022,.22,.84,.07);cil(a,preto,.019,.22,.72,.012);cil(a,polido,.024,.7,.73,.012);
   perfil(a,madeira,.056,[[-.1,.06],[-.1,-.04],[-.37,-.13],[-.39,-.11],[-.37,.015]]);
   perfil(a,madeira,.048,[[-.07,-.045],[0,-.045],[-.05,-.17],[-.105,-.155]]);
-  no(a,new T.SphereGeometry(.01,8,6),polido,0,.097,.82);gatilho(a);return bomba},
+  no(a,new T.SphereGeometry(.01,8,6),polido,0,.097,.82);
+  cil(a,preto,.027,.82,.86,.07);cil(a,preto,.027,.7,.74,.04);caixa(a,preto,.006,.032,.085,-.033,.04,.1);
+  caixa(a,preto,.06,.17,.018,0,-.04,-.385);for(const z of[-.03,.04,.16])cil(a,polido,.005,z,z+.006,-.02,-.034);gatilho(a);return bomba},
 8(a){ // sniper estilo AWP
   perfil(a,verde,.07,[[-.46,-.1],[-.46,.05],[-.14,.055],[-.07,.03],[.5,.03],[.5,-.035],[.03,-.055],[-.05,-.17],[-.11,-.16],[-.08,-.055],[-.2,-.05]]);
   perfil(a,preto,.074,[[-.48,-.105],[-.46,-.105],[-.46,.052],[-.48,.052]]);
@@ -47,7 +57,10 @@ const FAZ={
   cil(a,lente,.043,.311,.316,.15);cil(a,lente,.04,-.125,-.12,.15);
   for(const z of[.01,.17])caixa(a,preto,.03,.06,.03,0,.102,z);cil(a,polido,.014,.07,.11,.19);
   caixa(a,polido,.07,.014,.014,-.05,.055,-.06);no(a,new T.SphereGeometry(.018,10,8),polido,-.088,.055,-.06);
-  perfil(a,preto,.046,[[.1,-.05],[.2,-.045],[.2,-.12],[.1,-.125]]);gatilho(a)}
+  perfil(a,preto,.046,[[.1,-.05],[.2,-.045],[.2,-.12],[.1,-.125]]);
+  cil(a,preto,.028,1.22,1.25,.045);for(const z of[1.14,1.17,1.2])caixa(a,polido,.064,.008,.01,0,.045,z);
+  for(const x of[-.025,.025])caixa(a,aco,.012,.012,.3,x,-.05,.34);                                // bipé recolhido
+  cil(a,preto,.016,.08,.11,.19,0);caixa(a,preto,.03,.028,.028,.042,.15,.095);gatilho(a)}
 };
 function montar(a,t){for(const m of[...a.children])if(m.isMesh)a.remove(m);return FAZ[t](a)}
 // membro arredondado: segmentos cônicos com juntas esféricas

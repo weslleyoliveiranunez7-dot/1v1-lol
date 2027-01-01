@@ -25,15 +25,28 @@ const Som=(()=>{
     o.type=tipo;o.frequency.setValueAtTime(de,t);o.frequency.exponentialRampToValueAtTime(ate,t+dur);
     o.connect(envelope(vol,t,dur));o.start(t);o.stop(t+dur);
   }
+  function faixa(tipo,freq,vol,dur,atraso=0){
+    const t=ctx.currentTime+atraso,f=ctx.createBiquadFilter(),s=ctx.createBufferSource();
+    f.type=tipo;f.frequency.value=freq;f.Q.value=.8;s.buffer=ruido;s.connect(f);f.connect(envelope(vol,t,dur));s.start(t,Math.random()*.5,dur);
+  }
+  function clique(vol,freq,atraso){faixa('bandpass',freq,vol*1.6,.03,atraso);tom('triangle',freq*.6,freq*.4,vol*.3,.025,atraso)}
   const pronto=()=>ctx&&ctx.state==='running';
   return{
     // arma: 4 rifle, 5 escopeta, 8 sniper
     tiro(arma,vol=1){
       if(!pronto()||vol<=0)return;
-      if(arma===5){chiado(.9*vol,.35,3000);tom('sine',130,40,.8*vol,.25);chiado(.25*vol,.07,2000,.38);chiado(.25*vol,.07,2600,.52)}
-      else if(arma===8){chiado(vol,.6,5000);tom('sine',95,28,vol,.45);tom('triangle',700,500,.15*vol,.06,.6);tom('triangle',500,750,.15*vol,.06,.85)}
-      else{chiado(.5*vol,.12,6000);tom('square',220,60,.2*vol,.09)}
+      const v=.94+Math.random()*.12; // cada disparo soa um pouco diferente
+      const p=arma===5?{d:.45,c:2600,g:110,k:.9}:arma===8?{d:.8,c:3800,g:85,k:1}:{d:.22,c:4200,g:150,k:.7};
+      faixa('highpass',2500*v,p.k*vol,.035);                 // estalo
+      faixa('bandpass',900*v,p.k*vol,p.d*.5);                // explosão
+      chiado(p.k*vol,p.d,p.c*v);                             // corpo
+      tom('sine',p.g*v,35,p.k*vol,p.d*.6);                   // pancada grave
+      [.09,.19,.33].forEach((t,n)=>chiado(.16*vol/(n+1),p.d,1400/(n+1),t)); // eco
+      if(arma===5){clique(.3*vol,1500,.4);clique(.35*vol,2300,.54)}
+      else if(arma===8){clique(.3*vol,1800,.62);clique(.3*vol,2600,.86)}
+      else clique(.18*vol,3200,.055);
     },
+    metal(f=2200,vol=.25){if(pronto()){clique(vol,f,0);clique(vol*.7,f*1.5,.035)}},
     construir(vol=1){
       if(!pronto()||vol<=0)return;
       tom('triangle',180,90,.6*vol,.09);chiado(.25*vol,.06,2500);tom('triangle',260,130,.4*vol,.08,.05);

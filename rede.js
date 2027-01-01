@@ -88,11 +88,17 @@ function moverRival(r,m){
 }
 
 // ---------- servidor (só no dono da sala) ----------
-const lista=()=>[...S.j.values()].map(j=>({id:j.id,nome:j.nome,vitorias:j.vitorias,abates:j.abates,vivo:j.vivo,pos:j.pos}));
+const TIMES={bope:'BOPE',faccao:'Facção'};
+const menor=()=>{const n=[...S.j.values()].filter(j=>j.time==='bope').length,f=[...S.j.values()].filter(j=>j.time==='faccao').length;return n<=f?'bope':'faccao'};
+// rodada precisa dos dois times: se todos estiverem num só, metade passa para o outro
+function equilibrar(){const js=[...S.j.values()];for(const j of js)j.time||=menor();
+  if(js.length>1&&js.every(j=>j.time===js[0].time)){const outro=js[0].time==='bope'?'faccao':'bope';js.slice(-Math.floor(js.length/2)).forEach(j=>j.time=outro)}}
+const lista=()=>[...S.j.values()].map(j=>({time:j.time||=menor(),id:j.id,nome:j.nome,vitorias:j.vitorias,abates:j.abates,vivo:j.vivo,pos:j.pos}));
 function para(i,m){if(i===0)return tratar(m);const c=S.j.get(i)?.conn;if(c&&c.open)c.send(m)}
 const todos=(m,menos)=>{for(const i of[...S.j.keys()])if(i!==menos)para(i,m)};
 const estado=()=>todos({t:'estado',jog:lista()});
 function novaRodada(){
+  equilibrar();
   clearTimeout(S.timer);S.inicio=Date.now()+3000;S.fase=S.j.size>1?'jogando':'espera';S.pecas.clear();
   let n=0;const total=S.j.size;
   for(const j of[...S.j.values()]){
@@ -104,17 +110,18 @@ function novaRodada(){
 function checarFim(abate){
   if(S.fase!=='jogando')return;
   const vivos=[...S.j.values()].filter(j=>j.vivo);
-  if(vivos.length>1)return;
-  S.fase='fim';const v=vivos[0];if(v)v.vitorias++;
+  if(new Set(vivos.map(j=>j.time)).size>1)return;
+  S.fase='fim';const v=vivos[0],ganhou=v?[...S.j.values()].filter(j=>j.time===v.time):[];ganhou.forEach(j=>j.vitorias++);
   const campeao=v&&v.vitorias>=META;
-  if(v)para(v.id,{t:'moedas',n:50,porque:'(venceu a rodada)'});
+  ganhou.forEach(j=>para(j.id,{t:'moedas',n:50,porque:'(venceu a rodada)'}));
   if(abate)todos({t:'replay',...abate});
-  todos({t:'aviso',grande:true,texto:!v?'Empate':campeao?'🏆 '+v.nome+' venceu a partida!':v.nome+' venceu a rodada ('+v.vitorias+'/'+META+')'});estado();
+  todos({t:'aviso',grande:true,texto:!v?'Empate':campeao?'🏆 '+TIMES[v.time]+' venceu a partida!':TIMES[v.time]+' venceu a rodada ('+v.vitorias+'/'+META+')'});estado();
   S.timer=setTimeout(()=>{if(campeao)S.j.forEach(j=>j.vitorias=j.abates=0);if(campeao){S.fase='lobby';todos({t:'lobby',jog:lista()})}else novaRodada()},(campeao?3000:0)+(abate?6400:3000));
 }
 function servidor(de,m){
   const eu=S&&S.j.get(de);if(!m||!eu)return;
   if(m.t==='skin'){if(ARMAS[m.arma]||m.arma===6){const s=limpa(m.s);(eu.skin??={})[m.arma]=s;todos({t:'skin',id:de,arma:m.arma,s},de)}}
+  else if(m.t==='time'){if(TIMES[m.time]&&S.fase!=='jogando'&&S.fase!=='fim'){eu.time=m.time;estado()}}
   else if(m.t==='anunciar'){
     if(![4,5,6,8].includes(m.arma))return;
     const preco=m.preco?Math.round(Math.min(1000,Math.max(10,+m.preco||10))):0,s=limpa(m.s);
@@ -137,7 +144,7 @@ function servidor(de,m){
   }
   else if(m.t==='hit'){
     const a=ARMAS[m.arma],o=S.j.get(m.alvo),agora=Date.now();
-    if(!a||!o||o===eu||!o.vivo||!o.pos||!eu.pos||S.fase!=='jogando'||agora-eu.ult<a.espera)return;
+    if(!a||!o||o===eu||!o.vivo||o.time===eu.time||!o.pos||!eu.pos||S.fase!=='jogando'||agora-eu.ult<a.espera)return;
     if(Math.hypot(o.pos.x-eu.pos.x,o.pos.y-eu.pos.y,o.pos.z-eu.pos.z)>a.alc)return;
     eu.ult=agora;o.vida-=Math.round(a.dano*Math.min(2,Math.max(0,+m.mult||0)));
     if(o.vida>0)return para(o.id,{t:'vida',vida:o.vida});
@@ -150,7 +157,7 @@ function entrou(c,nome,antigo){
   const velho=reserva.get(antigo);reserva.delete(antigo);
   let i=velho&&!S.j.has(antigo)?antigo:1;while(S.j.has(i))i++;
   const vivo=S.fase!=='jogando';
-  S.j.set(i,{id:i,nome,conn:c,vida:100,ult:0,pos:null,vitorias:velho?.vitorias||0,abates:velho?.abates||0,vivo});
+  S.j.set(i,{id:i,nome,conn:c,vida:100,ult:0,pos:null,time:velho?.time||menor(),vitorias:velho?.vitorias||0,abates:velho?.abates||0,vivo});
   c.send({t:'oi',lobby:S.fase==='lobby',id:i,jog:lista(),pecas:[...S.pecas.values()]});
   for(const j of S.j.values())for(const[t,o]of Object.entries(j.venda||{}))c.send({t:'oferta',id:j.id,nome:j.nome,arma:+t,...o});
   for(const j of S.j.values())for(const[t,s]of Object.entries(j.skin||{}))c.send({t:'skin',id:j.id,arma:+t,s});
@@ -178,8 +185,22 @@ function desenhar(){
   });
   document.body.dataset.vivos=placar.filter(j=>j.vivo).length;
 }
+const caixaTimes=document.createElement('div');caixaTimes.id='times';
+caixaTimes.style.cssText='position:absolute;top:68px;left:50%;transform:translateX(-50%);display:none;gap:8px;width:min(340px,80%);z-index:2';
+lobby.append(caixaTimes);
+function desenharTimes(){
+  const eu=placar.find(j=>j.id===id);
+  caixaTimes.style.display=sala&&eu?'flex':'none';caixaTimes.textContent='';
+  for(const[t,nome,cor]of[['bope','🛡️ BOPE','#1d2733'],['faccao','💀 Facção','#8e1b1b']]){
+    const b=document.createElement('button'),js=placar.filter(j=>j.time===t);
+    b.style.cssText=`flex:1;height:auto;padding:6px;background:${cor};border:2px solid ${eu&&eu.time===t?'#ffe81a':'#0000'};white-space:pre-line;font-size:12px`;
+    b.textContent=[nome+' ('+js.length+')',...js.map(j=>j.id===id?'Você':j.nome)].join('\n');
+    b.onclick=()=>{const m={t:'time',time:t};host?servidor(0,m):enviar(m)};
+    caixaTimes.append(b);
+  }
+}
 function atualizar(jog){
-  placar=jog;Palco.mostrar(jog,id);sala&&estadoLobby();
+  placar=jog;Palco.mostrar(jog,id);sala&&estadoLobby();desenharTimes();
   for(const i of[...rivais.keys()])if(!jog.some(j=>j.id===i))removerRival(i);
   for(const j of jog){
     if(j.id===id){pontos=j.abates;continue}
@@ -238,7 +259,7 @@ Turnos.definirFonte(()=>{
 });
 
 // ---------- salas ----------
-function zerar(){window.Loja&&Loja.sair();for(const i of[...rivais.keys()])removerRival(i);for(const i of peles.keys())Palco.esquecer(i);peles.clear()}
+function zerar(){caixaTimes.style.display="none";window.Loja&&Loja.sair();for(const i of[...rivais.keys()])removerRival(i);for(const i of peles.keys())Palco.esquecer(i);peles.clear()}
 function servir(eu){
   eu.on('connection',c=>{
     let i=null;

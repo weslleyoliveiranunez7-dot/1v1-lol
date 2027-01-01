@@ -131,3 +131,7 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 - Jogo só em 1ª pessoa (botão 1ª/3ª oculto)
 - modelos.js (novo): braços, mãos e armas (fuzil, escopeta, sniper) refeitos; cor da luva segue no Arsenal
 - Testado só com script, sem render; falta conferir no aparelho
+
+## Atualização: personagens
+- personagem.js (novo): esqueleto, músculos, cabeça esculpida, cabelo, normais, pele, decalques, ragdoll; bots usam o personagem
+- Falta testar no aparelho
