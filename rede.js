@@ -31,7 +31,7 @@ css.textContent=`#lobby{position:absolute;inset:0;z-index:10;overflow:hidden;bac
 document.head.append(css);
 const lobby=document.createElement('section');lobby.id='lobby';
 lobby.innerHTML=`<div id="palco"></div>
-<nav id="abas"><b class="titulo">BATTLEGROUNDS</b><button class="on">JOGAR</button><button data-breve="Loja">LOJA<small>EM BREVE</small></button><button data-breve="Passe de batalha">PASSE<small>EM BREVE</small></button><button onclick="location.href='anime.html'">ANIME</button></nav>
+<nav id="abas"><b class="titulo">BATTLEGROUNDS</b><button class="on">JOGAR</button><button data-breve="Loja">LOJA<small>EM BREVE</small></button><button data-breve="Passe de batalha">PASSE<small>EM BREVE</small></button></nav>
 <div id="msg"></div>
 <div id="jogo"><b id="modo">TREINO SOLO</b><input id="nome" maxlength="12" placeholder="Seu nome" aria-label="Seu nome"><button id="jogar">JOGAR</button></div>
 <div id="painel"><div class="linha"><input id="codigo" maxlength="8" placeholder="Código" aria-label="Código da sala"><button id="entrarCod">Entrar</button></div><button id="criarPub">Criar sala pública</button><button id="atualizar">↻ Salas abertas</button><div id="salas"></div></div>

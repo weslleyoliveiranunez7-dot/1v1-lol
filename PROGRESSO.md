@@ -105,7 +105,3 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 ## Atualização: polimento
 - Grama se ajusta ao FPS; memória liberada no replay e no arsenal
 - Lobby, arsenal e treino abriram sem erro de script com 3D simulado; falta testar no aparelho
-
-## Atualização: Anime Battlegrounds (Fase A)
-- anime.html: modo separado (botão ANIME no lobby), lutador Protótipo 1 (voa) com 2 fases, carga, raio carregado, boneco de treino
-- Falta: testar no aparelho
