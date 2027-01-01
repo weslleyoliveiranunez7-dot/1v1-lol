@@ -126,3 +126,8 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 - supabase.sql, config.js, loja-online.js; ver COMO-LIGAR-A-LOJA.md
 - Moedas de partida não são verificadas pelo servidor (limite de 600 por dia)
 - Nada testado em um Supabase real
+
+## Atualização: 1ª pessoa e modelos realistas
+- Jogo só em 1ª pessoa (botão 1ª/3ª oculto)
+- modelos.js (novo): braços, mãos e armas (fuzil, escopeta, sniper) refeitos; cor da luva segue no Arsenal
+- Testado só com script, sem render; falta conferir no aparelho

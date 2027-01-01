@@ -152,7 +152,7 @@ const Extra=(()=>{
     fov:()=>mirando()?DEF[tipo].zoom:0,
     tiro(){
       const d=DEF[tipo];if(!d)return;
-      insp=0;coice=1;recuo=d.coice;pitch=Math.min(1.2,pitch+d.coice*.25);
+      window.disparo=performance.now();insp=0;coice=1;recuo=d.coice;pitch=Math.min(1.2,pitch+d.coice*.25);
       if(tipo!==6){chamaT=.05;modelos[tipo].arma.add(chama);chama.position.set(...BOCA[tipo])}
       if(tipo===5)bomba=.6;
     },

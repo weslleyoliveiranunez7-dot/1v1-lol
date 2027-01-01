@@ -18,7 +18,7 @@
       if(m.userData.adesivo){o.remove(m);m.material.dispose();continue}
       if(!m.isMesh)continue;
       const orig=m.userData.orig??=m.material;
-      const parte=orig===matArma||orig===matEscuro?'corpo':orig===matLuz?'luz':'detalhe',cor=c.cores[parte];
+      const parte=orig.userData.parte||(orig===matArma||orig===matEscuro?'corpo':orig===matLuz?'luz':'detalhe'),cor=c.cores[parte];
       if(m.material!==orig)m.material.dispose();
       if(cor){const n=orig.clone();n.color.set(cor);m.material=n}else m.material=orig;
     }

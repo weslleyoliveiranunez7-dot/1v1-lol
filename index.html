@@ -262,7 +262,7 @@ const teclas={},joy={x:0,y:0};
 let correr=false;
 function setCorrer(v){correr=v;if(v){agachado=false;desliza=0}const b=$('#correr');b&&b.classList.toggle('on',v)}
 let vx=0,vz=0,coiote=0,buffer=0,camY=0,dist=1,agachado=false,desliza=0,olho=1.6,pose=0,escalou=0,golpes=0,recargaVis=0;
-function trocarVisao(){primeira=!primeira;try{localStorage.setItem('battlegrounds-visao',primeira?'1':'0')}catch(_){}}
+function trocarVisao(){} // só 1ª pessoa
 function agachar(){
   setCorrer(false);
   agachado=!agachado;
@@ -414,6 +414,7 @@ document.querySelectorAll('#barra button').forEach(b=>{
   b.onpointerdown=e=>{e.preventDefault();fechar(ed&&ed.m);escolher(+b.dataset.t);if(toque&&(tipo<4||tipo===7)){segurando=true;b.setPointerCapture(e.pointerId)}};
   b.onpointerup=b.onpointercancel=()=>segurando=false;
 });
+primeira=true;document.head.insertAdjacentHTML('beforeend','<style>#visao{display:none!important}</style>');
 const visao=document.createElement('button');visao.textContent='1ª/3ª';visao.id='visao';visao.setAttribute('aria-label','Trocar 1ª/3ª pessoa');
 visao.onclick=()=>{visao.blur();trocarVisao()};tudo.append(visao);
 $('#agacha').onpointerdown=e=>{e.preventDefault();agachar()};
@@ -607,6 +608,8 @@ requestAnimationFrame(quadro);
 </script>
 <script src="visual.js"></script>
 <script src="combate.js"></script>
+<script src="modelos.js"></script>
+<script src="mo.js"></script>
 <script src="turnos.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="palco.js"></script>
