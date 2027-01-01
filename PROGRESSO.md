@@ -64,3 +64,27 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 ## Atualização: 1ª pessoa
 - Botão 1ª/3ª ou tecla V; mostra braços e armas; escolha fica salva
 - Falta ajustar posição das armas no aparelho
+
+## Atualização: hitbox e queda
+- Cabeça x2, tronco x1, pernas x0,75; área de acerto segue o agachamento
+- Queda acima de uns 7 m tira vida; trampolim protege
+- Falta testar em partida
+
+## Atualização: combate
+- combate.js (novo): 1ª pessoa refeita, mira/luneta, inspeção (F ou 🔍), efeitos de capa
+- Sniper (tecla 9) e escopeta com 8 balins
+- Melhor de 5: 3 rodadas vencem a partida (não vale no treino)
+- Falta testar no aparelho e com 2+ jogadores
+
+## Atualização: turnos e replay
+- turnos.js (novo): contagem 3-2-1 por rodada, rodada decisiva e replay do abate que fecha a rodada
+- No treino, cada abate tem replay (botão Pular)
+- Falta testar no aparelho e com 2+ jogadores
+
+## Atualização: HUD minimalista
+- hud.js refeito: botões transparentes só com ícones, cada um editável; tiro também à esquerda
+- Botão de tiro coloca peça quando uma construção está selecionada
+
+## Atualização: HUD com cartões de armas
+- Armas em cartões com munição, barra Vivos/Abates, menu na engrenagem, HP embaixo
+- Correr (travado), pular e agachar juntos na borda direita; editor com transparência e tamanho
