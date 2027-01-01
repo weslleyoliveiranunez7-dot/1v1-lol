@@ -5,6 +5,7 @@ const CORES=['#6f9ee8','#e8334f','#4fc27a','#f2b134','#b06ae0','#38c6c6','#ff8a5
 const ARMAS={4:{dano:30,espera:120,alc:125},5:{dano:96,espera:700,alc:23},6:{dano:50,espera:350,alc:7},8:{dano:80,espera:1200,alc:205}};
 const url=new URL(location.href);
 let peer=null,conn=null,host=false,pronto=false,id=0,sala='',morto=false,S=null,geracao=0,busca=null;
+const peles=new Map(),COR=/^#[0-9a-f]{6}$/i;let reserva=new Map(),ultimo=0,trocando=false;
 const rivais=new Map(),enviado=new Map(),bots=alvos.slice();
 
 // ---------- bots só no treino ----------
@@ -66,8 +67,15 @@ function criarRival(j){
   corpo.traverse(o=>{if(o.material===matAzul)o.material=mat});
   corpo.position.y=-.95;m.add(corpo,etiqueta(j.nome));m.visible=false;cena.add(m);
   const r={m,corpo,hp:1e9,volta:Infinity,tiro:Infinity,id:j.id,destino:new T.Vector3(),giro:0,visto:false,vivo:j.vivo};
-  rivais.set(j.id,r);alvos.push(r);return r;
+  rivais.set(j.id,r);alvos.push(r);for(const[t,s]of Object.entries(peles.get(j.id)||{}))pintar(r,t,s);return r;
 }
+const pintar=(r,t,s)=>window.Arsenal&&Arsenal.aplicar(r.corpo.armas[t],t,s);
+// aceita só cores e imagens pequenas em formato esperado
+const limpa=s=>({cores:Object.fromEntries(['corpo','detalhe','luz'].filter(k=>COR.test(s?.cores?.[k])).map(k=>[k,s.cores[k]])),
+  ad:(Array.isArray(s?.ad)?s.ad:[]).slice(0,3).filter(a=>a&&typeof a.img==='string'&&a.img.startsWith('data:image/png;base64,')&&a.img.length<60000&&[a.z,a.y,a.tam,a.giro].every(Number.isFinite)).map(a=>({img:a.img,z:a.z,y:a.y,tam:Math.min(.4,a.tam),giro:a.giro}))});
+async function mandarPeles(){if(!pronto||!window.Arsenal)return;window.Loja&&Loja.anunciar();for(const t of[4,5,6,8]){const s=await Arsenal.exportar(t);env({t:'skin',arma:t,s})}}
+window.Peles=mandarPeles;
+window.Rede={limpa,enviar:m=>env(m),online:()=>pronto,meuId:()=>id};
 function removerRival(i){const r=rivais.get(i);if(!r)return;cena.remove(r.m);alvos.splice(alvos.indexOf(r),1);rivais.delete(i)}
 function moverRival(r,m){
   r.destino.set(m.x,m.y+.95,m.z);r.giro=m.yaw;r.pose=m.pose||0;const alvo=alvos.find(a=>a.m===r.m);if(alvo)alvo.pose=r.pose;
@@ -99,13 +107,25 @@ function checarFim(abate){
   if(vivos.length>1)return;
   S.fase='fim';const v=vivos[0];if(v)v.vitorias++;
   const campeao=v&&v.vitorias>=META;
+  if(v)para(v.id,{t:'moedas',n:50,porque:'(venceu a rodada)'});
   if(abate)todos({t:'replay',...abate});
   todos({t:'aviso',grande:true,texto:!v?'Empate':campeao?'🏆 '+v.nome+' venceu a partida!':v.nome+' venceu a rodada ('+v.vitorias+'/'+META+')'});estado();
   S.timer=setTimeout(()=>{if(campeao)S.j.forEach(j=>j.vitorias=j.abates=0);if(campeao){S.fase='lobby';todos({t:'lobby',jog:lista()})}else novaRodada()},(campeao?3000:0)+(abate?6400:3000));
 }
 function servidor(de,m){
   const eu=S&&S.j.get(de);if(!m||!eu)return;
-  if(m.t==='pos'){if(eu.vivo&&[m.x,m.y,m.z,m.yaw].every(Number.isFinite)){eu.pos={x:m.x,y:m.y,z:m.z,yaw:m.yaw,pose:m.pose===1||m.pose===2?m.pose:0,arma:Number.isInteger(m.arma)?m.arma:4,rec:+m.rec||0,golpes:+m.golpes||0};todos({t:'pos',id:de,...eu.pos},de)}}
+  if(m.t==='skin'){if(ARMAS[m.arma]||m.arma===6){const s=limpa(m.s);(eu.skin??={})[m.arma]=s;todos({t:'skin',id:de,arma:m.arma,s},de)}}
+  else if(m.t==='anunciar'){
+    if(![4,5,6,8].includes(m.arma))return;
+    const preco=m.preco?Math.round(Math.min(1000,Math.max(10,+m.preco||10))):0,s=limpa(m.s);
+    eu.venda??={};if(preco)eu.venda[m.arma]={preco,s};else delete eu.venda[m.arma];
+    todos({t:'oferta',id:de,nome:eu.nome,arma:m.arma,preco,s});
+  }
+  else if(m.t==='comprar'){
+    const v=S.j.get(m.de),o=v?.venda?.[m.arma];if(!o||v===eu||o.preco!==m.preco)return;
+    para(de,{t:'comprou',arma:m.arma,nome:v.nome,...o});para(v.id,{t:'moedas',n:o.preco,porque:'('+eu.nome+' comprou sua arma)'});
+  }
+  else if(m.t==='pos'){if(eu.vivo&&[m.x,m.y,m.z,m.yaw].every(Number.isFinite)){eu.pos={x:m.x,y:m.y,z:m.z,yaw:m.yaw,pose:m.pose===1||m.pose===2?m.pose:0,arma:Number.isInteger(m.arma)?m.arma:4,rec:+m.rec||0,golpes:+m.golpes||0};todos({t:'pos',id:de,...eu.pos},de)}}
   else if(!eu.vivo||Date.now()<S.inicio-250)return;
   else if(m.t==='tiro'){if(m.de&&m.ate)todos({t:'tiro',id:de,de:m.de,ate:m.ate,arma:+m.arma||4},de)}
   else if(m.t==='peca'){const q=m.q;if(q&&[0,1,2,3].includes(q.t)&&typeof q.k==='string'&&(S.pecas.size<MAX||S.pecas.has(q.k))){S.pecas.set(q.k,q);todos({t:'peca',q},de)}}
@@ -126,11 +146,14 @@ function servidor(de,m){
     todos({t:'aviso',texto:capa?'🎯 '+eu.nome+' deu capa em '+o.nome:eu.nome+' eliminou '+o.nome});para(eu.id,{t:'matou',capa,pos:o.pos});para(o.id,{t:'morreu'});estado();checarFim({de:eu.id,alvo:o.id,arma:m.arma,capa});
   }
 }
-function entrou(c,nome){
-  let i=1;while(S.j.has(i))i++;
+function entrou(c,nome,antigo){
+  const velho=reserva.get(antigo);reserva.delete(antigo);
+  let i=velho&&!S.j.has(antigo)?antigo:1;while(S.j.has(i))i++;
   const vivo=S.fase!=='jogando';
-  S.j.set(i,{id:i,nome,conn:c,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo});
+  S.j.set(i,{id:i,nome,conn:c,vida:100,ult:0,pos:null,vitorias:velho?.vitorias||0,abates:velho?.abates||0,vivo});
   c.send({t:'oi',lobby:S.fase==='lobby',id:i,jog:lista(),pecas:[...S.pecas.values()]});
+  for(const j of S.j.values())for(const[t,o]of Object.entries(j.venda||{}))c.send({t:'oferta',id:j.id,nome:j.nome,arma:+t,...o});
+  for(const j of S.j.values())for(const[t,s]of Object.entries(j.skin||{}))c.send({t:'skin',id:j.id,arma:+t,s});
   if(S.fase==='espera')novaRodada();else estado();
   return i;
 }
@@ -169,7 +192,11 @@ function atualizar(jog){
 function receber(q){if(ed&&ed.q.k===q.k)fechar(ed.q.m);pecas.set(q.k,q);enviado.set(q.k,sig(q))}
 function limparPecas(){fechar(0);pecas.clear();enviado.clear()}
 function tratar(m){
-  if(m.t==='oi'){id=m.id;limparPecas();m.pecas.forEach(receber);redesenhar();setMorto(!m.jog.find(j=>j.id===id).vivo);atualizar(m.jog);if(!m.lobby)lobby.style.display='none'}
+  if(m.t==='ping')return;
+  if(m.t==='oferta'||m.t==='comprou')return window.Loja&&Loja.receber(m);
+  if(m.t==='moedas')return window.Loja&&Loja.ganhar(m.n,m.porque);
+  if(m.t==='skin'){let s=peles.get(m.id);if(!s)peles.set(m.id,s={});s[m.arma]=m.s;const r=rivais.get(m.id);if(r)pintar(r,m.arma,m.s);Palco.pintar(m.id,m.arma,m.s);return}
+  if(m.t==='oi'){id=m.id;limparPecas();m.pecas.forEach(receber);redesenhar();setMorto(!m.jog.find(j=>j.id===id).vivo);atualizar(m.jog);if(!m.lobby)lobby.style.display='none';mandarPeles()}
   else if(m.t==='replay')Turnos.replay(m.de,m.alvo,m.arma,m.capa);
   else if(m.t==='lobby'){Turnos.limpar();setMorto(false);atualizar(m.jog);lobby.style.display='block';if(document.pointerLockElement)document.exitPointerLock();segurando=false}
   else if(m.t==='estado')atualizar(m.jog);
@@ -192,8 +219,8 @@ function tratar(m){
   else if(m.t==='vida'){if(m.vida<vida)Som.dano();vida=m.vida}
   else if(m.t==='morreu'){Som.dano();vida=0;setMorto(true);desenhar()}
   else if(m.t==='aviso'){falar(m.texto);if(m.grande)window.Extra&&Extra.anuncio(m.texto)}
-  else if(m.t==='matou')window.Extra&&Extra.morte(m.capa,m.pos&&new T.Vector3(m.pos.x,m.pos.y+1.7,m.pos.z));
-  else if(m.t==='saiu'){removerRival(m.id);placar=placar.filter(j=>j.id!==m.id);desenhar()}
+  else if(m.t==='matou')window.Loja&&Loja.ganhar(20,'(abate)'),window.Extra&&Extra.morte(m.capa,m.pos&&new T.Vector3(m.pos.x,m.pos.y+1.7,m.pos.z));
+  else if(m.t==='saiu'){removerRival(m.id);window.Loja&&Loja.sair(m.id);peles.delete(m.id);Palco.esquecer(m.id);placar=placar.filter(j=>j.id!==m.id);desenhar()}
 }
 const enviar=m=>conn&&conn.open&&conn.send(m);
 const env=m=>{if(!pronto)return;host?servidor(0,m):enviar(m)};
@@ -211,9 +238,73 @@ Turnos.definirFonte(()=>{
 });
 
 // ---------- salas ----------
+function zerar(){window.Loja&&Loja.sair();for(const i of[...rivais.keys()])removerRival(i);for(const i of peles.keys())Palco.esquecer(i);peles.clear()}
+function servir(eu){
+  eu.on('connection',c=>{
+    let i=null;
+    c.on('open',()=>{
+      const d=c.metadata||{};
+      if(d.info){c.send({t:'info',nome:S.j.get(0).nome,n:S.j.size});setTimeout(()=>c.close(),800);return}
+      if(S.j.size>=MAX_J){c.send({t:'cheia'});setTimeout(()=>c.close(),800);return}
+      i=entrou(c,String(d.nome||'Jogador').slice(0,12),d.antigo);
+    });
+    c.on('data',m=>{if(i!==null)servidor(i,m)});
+    c.on('close',()=>{if(i!==null){saiu(i);i=null}});
+  });
+}
+// o dono saiu: o jogador de menor número reabre a sala com o mesmo código, os outros reconectam
+function migrar(){
+  if(trocando)return;trocando=true;pronto=false;conn=null;
+  const chave=sala,antigo=id,antes=placar.map(j=>({...j})),nome=meuNome(),noLobby=lobby.style.display!=='none';
+  const herdeiro=Math.min(...antes.filter(j=>j.id!==0).map(j=>j.id));
+  Turnos.limpar();setMorto(false);Carga.mostrar('O dono saiu. Trocando de dono...');
+  (function tentar(n){
+    soltar();if(n>20)return voltar('A sala fechou');
+    const g=geracao,assumir=antigo===herdeiro?n%4!==3:n>8&&n%2===0;
+    const eu=peer=assumir?new Peer(PRE+chave):new Peer();
+    let feito=false;
+    const de_novo=()=>{if(g===geracao&&!feito){feito=true;clearTimeout(limite);setTimeout(()=>{if(g===geracao)tentar(n+1)},1500)}};
+    const limite=setTimeout(de_novo,4000);
+    eu.on('error',de_novo);
+    eu.on('open',()=>{
+      if(g!==geracao||feito)return;
+      if(assumir){
+        feito=true;clearTimeout(limite);trocando=false;host=true;zerar();
+        reserva=new Map(antes.filter(j=>j.id!==0&&j.id!==antigo).map(j=>[j.id,j]));
+        const v=antes.find(j=>j.id===antigo);
+        S={j:new Map([[0,{id:0,nome,vida:100,ult:0,pos:null,vitorias:v?.vitorias||0,abates:v?.abates||0,vivo:true}]]),pecas:new Map(),fase:noLobby?'lobby':'troca'};
+        servir(eu);eu.on('disconnected',()=>setTimeout(()=>{if(g===geracao&&!eu.destroyed)eu.reconnect()},2000));
+        id=0;limparPecas();redesenhar();dentro(chave);estado();mandarPeles();falar('Agora você é o dono da sala');
+        if(!noLobby)S.timer=setTimeout(novaRodada,6000);
+      }else{
+        const c=eu.connect(PRE+chave,{serialization:'json',metadata:{nome,antigo}});
+        c.on('data',m=>{
+          if(g!==geracao)return;ultimo=Date.now();
+          if(m.t==='cheia')return voltar('Sala cheia');
+          if(m.t==='oi'){feito=true;clearTimeout(limite);trocando=false;conn=c;host=false;zerar();dentro(chave)}
+          tratar(m);
+        });
+        c.on('close',()=>{if(g!==geracao)return;if(trocando)de_novo();else migrar()});
+      }
+    });
+  })(0);
+}
+addEventListener('pagehide',soltar);
+// batimento: percebe quando o dono some sem fechar a conexão
+let tique=Date.now();
+setInterval(()=>{
+  const agora=Date.now(),parado=agora-tique>3000;tique=agora;
+  if(!pronto)return;
+  if(host)todos({t:'ping'},0);else if(parado)ultimo=agora;else if(agora-ultimo>7000)migrar();
+},1000);
+// vida volta devagar: 1 ponto a cada 2 segundos
+setInterval(()=>{
+  if(pronto){if(host)for(const j of S.j.values())if(j.vivo&&j.vida<100)para(j.id,{t:'vida',vida:++j.vida})}
+  else if(!trocando&&vida>0&&vida<100)vida++;
+},2000);
 const temRede=()=>window.Peer?true:(msg('Sem multiplayer (PeerJS não carregou). Só o treino funciona.'),false);
 function soltar(){geracao++;if(busca){busca.destroy();busca=null}if(peer){peer.destroy();peer=null}}
-function voltar(texto){delete document.body.dataset.vivos;aviso.textContent='';soltar();Turnos.limpar();Carga.esconder();pronto=false;conn=null;S=null;url.searchParams.delete('sala');history.replaceState(null,'',url);sala='';lobby.style.display='block';Palco.mostrar([{id:0,nome:''}],0);estadoLobby();convite.style.display=sair.style.display='none';msg(texto)}
+function voltar(texto){trocando=false;reserva.clear();zerar();delete document.body.dataset.vivos;aviso.textContent='';soltar();Turnos.limpar();Carga.esconder();pronto=false;conn=null;S=null;url.searchParams.delete('sala');history.replaceState(null,'',url);sala='';lobby.style.display='block';Palco.mostrar([{id:0,nome:''}],0);estadoLobby();convite.style.display=sair.style.display='none';msg(texto)}
 function dentro(chave){
   Carga.esconder(500);sala=chave;pronto=true;document.activeElement&&document.activeElement.blur();
   url.searchParams.set('sala',chave);history.replaceState(null,'',url);
@@ -227,19 +318,9 @@ function criar(publica,n=0){
   eu.on('open',()=>{
     if(g!==geracao||pronto)return;
     host=true;S={j:new Map([[0,{id:0,nome,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo:true}]]),pecas:new Map(),fase:'lobby'};
-    dentro(chave);id=0;estado();
+    dentro(chave);id=0;estado();mandarPeles();
   });
-  eu.on('connection',c=>{
-    let i=null;
-    c.on('open',()=>{
-      const d=c.metadata||{};
-      if(d.info){c.send({t:'info',nome,n:S.j.size});setTimeout(()=>c.close(),800);return}
-      if(S.j.size>=MAX_J){c.send({t:'cheia'});setTimeout(()=>c.close(),800);return}
-      i=entrou(c,String(d.nome||'Jogador').slice(0,12));
-    });
-    c.on('data',m=>{if(i!==null)servidor(i,m)});
-    c.on('close',()=>{if(i!==null){saiu(i);i=null}});
-  });
+  servir(eu);
   eu.on('disconnected',()=>setTimeout(()=>{if(g===geracao&&!eu.destroyed)eu.reconnect()},2000));
   eu.on('error',e=>{
     if(g!==geracao||pronto)return;
@@ -254,12 +335,12 @@ function entrar(chave){
   eu.on('open',()=>{
     const c=conn=eu.connect(PRE+chave,{serialization:'json',metadata:{nome:meuNome()}});
     c.on('data',m=>{
-      if(g!==geracao)return;
+      if(g!==geracao)return;ultimo=Date.now();
       if(m.t==='cheia')return voltar('Sala cheia');
       if(m.t==='oi'){clearTimeout(limite);dentro(chave)}
       tratar(m);
     });
-    c.on('close',()=>{if(g===geracao){clearTimeout(limite);location.href=url.pathname}});
+    c.on('close',()=>{if(g===geracao){clearTimeout(limite);pronto?migrar():voltar('A sala fechou')}});
   });
   eu.on('error',()=>{if(g===geracao&&!pronto){clearTimeout(limite);voltar('Sala não encontrada')}});
 }

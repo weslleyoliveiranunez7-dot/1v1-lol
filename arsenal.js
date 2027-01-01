@@ -12,8 +12,8 @@
     return t;
   }
   // pinta as peças da arma (não os braços) e cola os adesivos dos dois lados
-  function aplicar(o,t){
-    const c=cfg(t);
+  function aplicar(o,t,c=cfg(t)){
+    if(!o)return;
     for(const m of[...o.children]){
       if(m.userData.adesivo){o.remove(m);m.material.dispose();continue}
       if(!m.isMesh)continue;
@@ -29,7 +29,7 @@
     }
   }
   function usarNoJogo(){
-    for(const t in NOMES){aplicar(boneco.armas[t],t);const f=window.ModelosFP&&ModelosFP[t];f&&aplicar(f.arma,t)}
+    for(const t in NOMES){aplicar(boneco.armas[t],t);const f=window.ModelosFP&&ModelosFP[t];f&&+t!==6&&aplicar(f.arma,t)}
   }
 
   const css=document.createElement('style');
@@ -67,7 +67,14 @@
 
   function el(tag,pai,texto,acao){const e=document.createElement(tag);if(texto)e.textContent=texto;if(acao)e.onclick=acao;pai.append(e);return e}
   const linha=titulo=>{if(titulo)el('b',lado,titulo);const d=el('div',lado);d.className='l';return d};
-  function mudou(){salvar();preview();usarNoJogo()}
+  let envio;
+  function mudou(){salvar();preview();usarNoJogo();clearTimeout(envio);envio=setTimeout(()=>window.Peles&&Peles(),600)}
+  // versão reduzida dos adesivos para mandar pela rede
+  const mini=src=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(i,0,0,96,96);ok(c.toDataURL('image/png'))};i.onerror=()=>ok('');i.src=src});
+  window.Arsenal={aplicar,cor:t=>D.armas[t]?.cores.corpo,receber(t,s){
+    for(const a of s.ad)if(!D.imagens.includes(a.img))D.imagens.push(a.img);
+    D.armas[t]={cores:{...s.cores},ad:s.ad.map(a=>({...a}))};salvar();usarNoJogo();window.Peles&&Peles();
+  },exportar:async t=>{const c=cfg(t);return{cores:{...c.cores},ad:await Promise.all(c.ad.map(async a=>({...a,img:await mini(a.img)})))}}};
   function painel(){
     const rolagem=lado.scrollTop;lado.innerHTML='';const c=cfg(arma);
     let d=linha();el('button',d,'✕ Fechar',()=>tela.classList.remove('aberto'));
@@ -75,6 +82,7 @@
     d=linha('Cores');
     for(const[k,n]of[['corpo','Corpo'],['detalhe','Detalhes'],['luz','Luzes']]){el('span',d,n);const i=el('input',d);i.type='color';i.value=c.cores[k]||'#8d95a5';i.oninput=()=>{c.cores[k]=i.value;mudou()}}
     el('button',d,'Original',()=>{c.cores={};painel();mudou()});
+    d=linha('Luvas');const lv=el('input',d);lv.type='color';lv.value=window.Luvas?Luvas.cor():'#2b2f36';lv.oninput=()=>window.Luvas&&Luvas.pintar(lv.value);
     d=linha('Inventário de imagens');el('button',d,'+ JPG/PNG',()=>arquivo.click());
     D.imagens.forEach((src,n)=>{const q=el('button',d,'',()=>{
       if(c.ad.length>=3){aviso='Máximo de 3 adesivos por arma.'}else{c.ad.push({img:src,z:.12,y:0,tam:.14,giro:0});sel=c.ad.length-1}painel();mudou()});

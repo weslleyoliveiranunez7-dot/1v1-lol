@@ -2,7 +2,10 @@
 const Palco=(()=>{
   const CORES=['#6f9ee8','#e8334f','#4fc27a','#f2b134','#b06ae0','#38c6c6','#ff8a50','#e86fb0'];
   let grupo=[{id:0,nome:''}],meu=0,ren,cena,cam,caixa,nomes,antes=0;
-  const bonecos=new Map(),bases=[];
+  const bonecos=new Map(),bases=[],peles=new Map();
+  const vestir=(g,t,s)=>window.Arsenal&&Arsenal.aplicar(g.armas[t],t,s);
+  function pintar(id,t,s){let p=peles.get(id);if(!p)peles.set(id,p={});p[t]=s;const g=bonecos.get(id);if(g&&id!==meu)vestir(g,t,s)}
+  function esquecer(id){peles.delete(id);const g=bonecos.get(id);if(g){cena.remove(g);bonecos.delete(id)}}
   const posX=i=>i?Math.ceil(i/2)*(i%2?-1:1)*1.7:0;
   function montar(el){
     caixa=el;
@@ -25,6 +28,7 @@ const Palco=(()=>{
       g=criarBoneco();const mat=new T.MeshLambertMaterial({color:CORES[j.id%CORES.length]});
       g.traverse(o=>{if(o.material===matAzul)o.material=mat});
       g.usar(0);cena.add(g);bonecos.set(j.id,g);
+      if(j.id!==meu)for(const[t,s]of Object.entries(peles.get(j.id)||{}))vestir(g,t,s);
     }
     return g;
   }
@@ -49,5 +53,5 @@ const Palco=(()=>{
     if(nomes.innerHTML!==html)nomes.innerHTML=html;
     ren.render(cena,cam);
   }
-  return{montar,mostrar};
+  return{montar,mostrar,pintar,esquecer};
 })();

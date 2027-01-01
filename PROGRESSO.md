@@ -105,3 +105,24 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 ## Atualização: polimento
 - Grama se ajusta ao FPS; memória liberada no replay e no arsenal
 - Lobby, arsenal e treino abriram sem erro de script com 3D simulado; falta testar no aparelho
+
+## Atualização: regeneração, troca de dono e skins
+- Vida volta 1 ponto a cada 2 s
+- Se o dono sair, outro jogador assume com o mesmo código; placar mantido, rodada recomeça
+- Rivais veem cores e adesivos das armas (o replay ainda não)
+- Falta testar com 2+ aparelhos
+
+## Atualização: loja
+- loja.js (novo): vender e comprar armas personalizadas entre jogadores da mesma sala
+- Moedas: começa com 100, +20 por abate, +50 por rodada (salvas no aparelho, dá para trapacear sem servidor)
+- Falta testar com 2+ aparelhos
+
+## Atualização: mãos e butterfly
+- Luvas com dedos (cor no Arsenal), inclinação ao andar de lado, reação ao pulo
+- Butterfly na 1ª pessoa no lugar da picareta: giro ao sacar, exibição no F/🔍, corte ao atacar
+- Rivais ainda veem a picareta. Próximo: loja com servidor. Falta testar no aparelho
+
+## Atualização: loja com servidor
+- supabase.sql, config.js, loja-online.js; ver COMO-LIGAR-A-LOJA.md
+- Moedas de partida não são verificadas pelo servidor (limite de 600 por dia)
+- Nada testado em um Supabase real
