@@ -1,4 +1,7 @@
-// O servidor de jogo (Colyseus) entra na etapa 3.
-import { SERVIDORES } from '../../shared/src/index.ts';
+import { defineRoom, defineServer } from 'colyseus';
+import { WorldRoom } from './rooms/WorldRoom.ts';
 
-console.log(`Fundação do servidor OK: ${SERVIDORES.join(', ')}`);
+const porta = Number(process.env.PORT) || 2567;
+const servidor = defineServer({ rooms: { mundo: defineRoom(WorldRoom) } });
+await servidor.listen(porta);
+console.log(`Servidor na porta ${porta}`);
