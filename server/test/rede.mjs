@@ -7,8 +7,11 @@ const srv = spawn('node', ['server/src/index.ts'], { stdio: 'inherit', env: { ..
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 try {
   await esperar(3000);
-  const a = await new Client('http://localhost:2599').joinOrCreate('mundo');
-  const b = await new Client('http://localhost:2599').joinOrCreate('mundo');
+  const lista = await (await fetch('http://localhost:2599/servidores')).json();
+  assert.equal(lista.length, 4);
+  const novo = () => new Client('http://localhost:2599');
+  const a = await novo().joinById(lista[0].sala);
+  const b = await novo().joinById(lista[0].sala);
   let foto = {};
   a.onMessage('foto', () => {});
   b.onMessage('foto', f => { foto = f; });
@@ -19,7 +22,17 @@ try {
   await esperar(500);
   assert.ok(foto[a.sessionId].e.z > 3, 'o outro cliente não viu o movimento');
   console.log('OK: 2 clientes no mesmo mundo');
-  await a.leave(); await b.leave();
+  const resto = [];
+  for (let i = 0; i < 18; i++) resto.push(await novo().joinById(lista[0].sala));
+  await assert.rejects(novo().joinById(lista[0].sala), 'o 21º entrou');
+  const c = await novo().joinById(lista[1].sala);
+  let isolada = {};
+  c.onMessage('foto', f => { isolada = f; });
+  await esperar(300);
+  assert.deepEqual(Object.keys(isolada), [c.sessionId], 'mundos misturados');
+  await assert.rejects(novo().create('mundo', { id: 'BR-001' }), 'criou mundo duplicado');
+  console.log('OK: limite de 20 e mundos isolados');
+  for (const s of [a, b, c, ...resto]) await s.leave();
 } finally {
   srv.kill();
 }
