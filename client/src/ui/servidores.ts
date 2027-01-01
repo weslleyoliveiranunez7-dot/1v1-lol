@@ -24,7 +24,7 @@ export function mostrarServidores(url: string, entrar: (s: Servidor, nome: strin
       const ping = Math.round(performance.now() - inicio);
       lista.replaceChildren(...servidores.map(s => {
         const b = document.createElement('button');
-        b.style.cssText = 'padding:16px;font-size:16px';
+        b.style.cssText = 'position:static;width:100%;height:auto;border-radius:8px;padding:16px;font-size:16px;background:#2a6;color:#fff';
         b.textContent = `${s.id} · ${s.jogadores}/${s.max} · ${ping} ms`;
         b.disabled = !s.sala || s.jogadores >= s.max;
         b.onclick = async () => {
