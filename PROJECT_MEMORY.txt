@@ -53,9 +53,18 @@ REGRAS OBRIGATÓRIAS
 - Não gerar ZIP sem pedido.
 
 ESTADO
-Etapa atual: 0 - auditoria e planejamento.
-Última concluída: 0 (aguardando aprovação do plano).
-Próxima: 1 - Fundação.
+Etapa atual: 1 - Fundação (arquivos criados; falta validar no GitHub Actions).
+Última concluída: 0. Etapa 1 autorizada em 01/01/2027.
+Próxima: 2 - Núcleo do cliente (só com autorização, após o Actions passar).
+
+FEITO NA ETAPA 1
+Workspaces client/, server/, shared/; configs TS; 1 teste; workflow do Pages
+(jogo antigo em /, cliente novo em /novo/). Versões: TypeScript 6.0.3, Vite 8.4.2,
+Node 26 no CI. Comandos: npm install; npm run typecheck; npm test; npm run build.
+
+FALTA NA ETAPA 1
+Rodar npm install e build (sem rede no ambiente da IA); abrir o jogo antigo
+publicado; lint (não incluído); package-lock.json; tag Git legado-v1.
 
 ETAPAS
 0 Auditoria            1 Fundação             2 Núcleo do cliente
@@ -101,3 +110,4 @@ INSTRUÇÕES PARA FUTURAS IAs
 HISTÓRICO
 01/01/2027 - Auditoria do ZIP. node --check OK nos 16 .js; mo.ts compilado
 equivale a mo.js. Jogo não executado. Nenhum original alterado.
+01/01/2027 - Etapa 1: estrutura criada. typecheck e teste OK localmente; build não testado.
