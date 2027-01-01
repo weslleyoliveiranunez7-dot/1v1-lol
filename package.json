@@ -2,13 +2,21 @@
   "name": "battlegrounds",
   "private": true,
   "type": "module",
-  "workspaces": ["shared", "client", "server"],
-  "engines": { "node": ">=22.18" },
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "typecheck": "tsc -p shared && tsc -p client && tsc -p server",
-    "test": "node --test shared/test/*.test.ts",
+    "test": "node --test shared/test/*.test.ts server/test/*.test.ts",
     "build": "npm run build -w client",
     "dev": "npm run dev -w client"
   },
-  "devDependencies": { "typescript": "6.0.3" }
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
 }

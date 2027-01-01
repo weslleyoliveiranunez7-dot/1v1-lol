@@ -53,18 +53,17 @@ REGRAS OBRIGATÓRIAS
 - Não gerar ZIP sem pedido.
 
 ESTADO
-Etapa atual: 2 - Núcleo do cliente (código escrito; falta build e teste em aparelho).
-Etapa 1: criada, mas o GitHub Actions ainda não foi confirmado pelo dono.
-Próxima: 3 - Servidor autoritativo (só com autorização e etapa 2 aprovada).
+Etapas 1 e 2: Actions verde (confirmado pelo dono). Movimento/FPS no aparelho não informados.
+Etapa atual: 3 - Servidor autoritativo (escrito; falta validar no Actions e em 2 aparelhos).
+Próxima: 4 - Central de servidores (só com autorização).
 
-FEITO NA ETAPA 2
-shared/src/movement.ts (andar, correr, pular, agachar, deslizar; testado),
-client/src/{core,player,audio}, toque/teclado/mouse, contador de FPS.
+FEITO NA ETAPA 3
+Colyseus 0.18.1, sala "mundo" (20), comandos validados, tempo do servidor, predição e
+reconciliação no cliente (?servidor=URL), testes locais e server/test/rede.mjs.
+Rodar: npm start -w server (porta 2567).
 
 FALTA
-npm install, build, typecheck com os tipos reais do three (0.185.0); PC e celular.
-Fora desta etapa: escalar, trampolim, dano de queda, colisão com peças, pulo
-duplo, esquiva, correr travado, joystick visível, sons de combate.
+Workflow "Testar servidor" passar; 2 aparelhos; hospedagem em São Paulo.
 
 ETAPAS
 0 Auditoria            1 Fundação             2 Núcleo do cliente
@@ -112,3 +111,4 @@ HISTÓRICO
 equivale a mo.js. Jogo não executado. Nenhum original alterado.
 01/01/2027 - Etapa 1: estrutura criada. typecheck e teste OK localmente; build não testado.
 01/01/2027 - Etapa 2: núcleo do cliente escrito; testes de movimento locais.
+01/01/2027 - Etapa 3 escrita. Testes locais de lógica; Colyseus real não executado.
