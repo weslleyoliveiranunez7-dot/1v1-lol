@@ -1,1 +1,17 @@
-{ "name": "@bg/server", "version": "0.1.0", "private": true, "type": "module", "scripts": { "start": "node src/index.ts" }, "dependencies": { "@bg/shared": "0.1.0" } }
+{
+  "name": "@bg/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.ts"
+  },
+  "dependencies": {
+    "@bg/shared": "0.1.0",
+    "colyseus": "0.18.1"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "0.18.1",
+    "@types/node": "^26.0.0"
+  }
+}
