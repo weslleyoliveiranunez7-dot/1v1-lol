@@ -4,6 +4,7 @@ import { somPouso, somPulo } from './audio/sons.ts';
 import { criarCena } from './core/cena.ts';
 import { conectar } from './net/rede.ts';
 import { criarControles } from './player/controles.ts';
+import { mostrarServidores } from './ui/servidores.ts';
 
 const tela = document.querySelector<HTMLCanvasElement>('#tela')!;
 const fps = document.querySelector('#fps')!;
@@ -15,9 +16,12 @@ const bonecos = new Map<string, THREE.Mesh>();
 const forma = new THREE.CapsuleGeometry(.4, 1);
 const cor = new THREE.MeshLambertMaterial({ color: 0xd9534f });
 let rede: Awaited<ReturnType<typeof conectar>> = null;
-conectar(e => { estado = e; }, o => { outros = o; })
-  .then(r => { rede = r; if (r) situacao = 'online'; })
-  .catch(() => { situacao = 'falha ao conectar'; });
+// ?servidor=https://endereço — sem isso, joga sozinho
+const url = new URLSearchParams(location.search).get('servidor');
+if (url) mostrarServidores(url, async (s, nome) => {
+  rede = await conectar(url, s.sala!, nome, e => { estado = e; }, o => { outros = o; }, x => { situacao = x === 'online' ? `online ${s.id}` : x; });
+  situacao = `online ${s.id}`;
+});
 
 function desenharOutros(dt: number) {
   for (const [id, b] of bonecos) if (!outros[id]) { cena.remove(b); bonecos.delete(id); }
@@ -49,5 +53,5 @@ renderer.setAnimationLoop((t: number) => {
   camera.rotation.set(pitch, yaw + Math.PI, 0);
   renderer.render(cena, camera);
   quadros++;
-  if (t - marca >= 1000) { fps.textContent = `${quadros} FPS · ${situacao}`; quadros = 0; marca = t; }
+  if (t - marca >= 1000) { fps.textContent = `${quadros} FPS · ${situacao} · ${Object.values(outros).map(o => o.nome).join(', ')}`; quadros = 0; marca = t; }
 });
