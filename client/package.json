@@ -7,6 +7,12 @@
     "dev": "vite",
     "build": "vite build --base=./ --outDir ../site/novo --emptyOutDir"
   },
-  "dependencies": { "@bg/shared": "0.1.0" },
-  "devDependencies": { "vite": "8.4.2" }
+  "dependencies": {
+    "@bg/shared": "0.1.0",
+    "three": "0.185.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2",
+    "@types/three": "0.185.0"
+  }
 }
