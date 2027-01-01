@@ -51,3 +51,16 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 - Braços balançam; coice no tiro, golpe da picareta, recarga e troca de arma
 - Armas fora de uso ficam nas costas (rivais também veem)
 - Falta conferir posições das armas no aparelho
+
+## Atualização: HUD
+- Visual novo e editor (botão HUD): arrastar, tamanho, transparência, HUD 1/2
+- hud.js é novo; incluir ao continuar. Falta testar no aparelho
+
+## Atualização: lobby
+- palco.js (novo): personagens 3D no lobby, amigos ao lado; dono da sala toca em COMEÇAR
+- Convite por link/código; Loja e Passe marcados como em breve; volta ao lobby no fim da partida
+- Falta testar com 2+ aparelhos
+
+## Atualização: 1ª pessoa
+- Botão 1ª/3ª ou tecla V; mostra braços e armas; escolha fica salva
+- Falta ajustar posição das armas no aparelho

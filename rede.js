@@ -13,19 +13,31 @@ botsLigados(false);
 
 // ---------- interface ----------
 const css=document.createElement('style');
-css.textContent=`#lobby{position:absolute;inset:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:12px 28px;padding:10px;background:linear-gradient(160deg,#2a1650b0,#0d0820e0),url(img/tela2.jpg) center/cover}
-#lobby>div{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:min(300px,100%)}
-#lobby .marca{align-items:center;gap:6px}#lobby .marca img{width:100%;max-height:100px;object-fit:contain}#lobby .titulo{font-size:26px}
-#lobby .painel{background:#0004;border:1px solid #fff4e033;border-radius:16px;padding:12px;box-sizing:border-box}
-#lobby .linha{display:flex;gap:6px;align-items:center}#lobby .linha>*{flex:1;min-width:0}
-#lobby button{position:static;height:36px;min-width:0;cursor:pointer}#lobby button:disabled{opacity:.4}
-#lobby .principal{width:100%;height:46px;font-size:18px;font-weight:900;border:0;background:linear-gradient(90deg,#ff6f59,#ffb03a);color:#2a1a35}
-#lobby input{font:inherit;width:100%;height:34px;box-sizing:border-box;border-radius:10px;border:2px solid #fff4e066;background:#0005;color:inherit;text-align:center;user-select:text;-webkit-user-select:text}
-#salas{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-height:36px}#salas button{font-size:12px;overflow:hidden;white-space:nowrap}#msg{min-height:18px;text-align:center}`;
+css.textContent=`#lobby{position:absolute;inset:0;z-index:10;overflow:hidden;background:radial-gradient(circle at 74% 20%,#eaf6ff 0 6%,#9fd0ff55 7%,#0000 18%),linear-gradient(#0b1650,#1d3fa0 45%,#3a63b8 60%,#4a4560 61%,#2b2740)}
+#lobby:before{content:"";position:absolute;left:0;right:0;bottom:39%;height:24%;background:#121338;clip-path:polygon(0 100%,0 40%,8% 40%,8% 15%,17% 15%,17% 60%,27% 60%,27% 30%,38% 30%,38% 75%,60% 75%,60% 50%,70% 50%,70% 10%,76% 10%,76% 55%,88% 55%,88% 25%,100% 25%,100% 100%)}
+#palco,#palco>canvas,#palco>div{position:absolute;inset:0;width:100%;height:100%}
+#palco span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-shadow:0 2px 4px #000}
+#palco .vaga{font-size:22px;border:2px solid #fff9;border-radius:6px;padding:0 7px;background:#2a6fd0aa}
+#lobby button{position:static;height:34px;min-width:0;cursor:pointer;border:0;border-radius:8px;background:#0009}#lobby button:disabled{opacity:.5}
+#abas{position:absolute;top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;gap:4px;align-items:center;font-size:12px}
+#abas .titulo{font-size:16px;margin-right:6px}#lobby #abas button.on{background:#fff;color:#14163a}#abas small{display:block;font-size:8px;color:#ffd21c}
+#jogo{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:180px;padding:8px;border-radius:10px;background:#0a0d2acc;display:flex;flex-direction:column;gap:6px;text-align:center}
+#lobby #jogar{height:46px;font-size:22px;font-weight:900;background:#ffe81a;color:#111}
+#lobby input{font:inherit;width:100%;height:32px;box-sizing:border-box;border-radius:8px;border:1px solid #fff6;background:#0007;color:inherit;text-align:center;user-select:text;-webkit-user-select:text}
+#acoes{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+#painel{position:absolute;right:10px;bottom:52px;width:240px;max-height:65%;overflow:auto;padding:10px;border-radius:10px;background:#0a0d2aee;display:none;flex-direction:column;gap:6px}
+#painel.aberto{display:flex}#lobby .linha{display:flex;gap:6px}.linha>*{flex:1;min-width:0}
+#salas{display:grid;gap:5px;font-size:12px}#msg{position:absolute;top:46px;left:0;right:0;text-align:center;text-shadow:0 1px 3px #000}`;
 document.head.append(css);
 const lobby=document.createElement('section');lobby.id='lobby';
-lobby.innerHTML=`<div class="marca">${Carga.logo}<input id="nome" maxlength="12" placeholder="Seu nome" aria-label="Seu nome"><button id="treino" class="principal">▶ TREINAR</button><div class="linha" style="width:100%"><button id="criarPub">Sala pública</button><button id="criarPriv">Sala privada</button></div></div><div class="painel"><div class="linha"><input id="codigo" maxlength="8" placeholder="Código da sala" aria-label="Código da sala"><button id="entrarCod">Entrar</button></div><div class="linha"><b>Salas abertas</b><button id="atualizar" style="flex:0 0 auto">↻ Atualizar</button></div><div id="salas"></div><div id="msg"></div></div>`;
+lobby.innerHTML=`<div id="palco"></div>
+<nav id="abas"><b class="titulo">BATTLEGROUNDS</b><button class="on">JOGAR</button><button data-breve="Loja">LOJA<small>EM BREVE</small></button><button data-breve="Passe de batalha">PASSE<small>EM BREVE</small></button></nav>
+<div id="msg"></div>
+<div id="jogo"><b id="modo">TREINO SOLO</b><input id="nome" maxlength="12" placeholder="Seu nome" aria-label="Seu nome"><button id="jogar">JOGAR</button></div>
+<div id="painel"><div class="linha"><input id="codigo" maxlength="8" placeholder="Código" aria-label="Código da sala"><button id="entrarCod">Entrar</button></div><button id="criarPub">Criar sala pública</button><button id="atualizar">↻ Salas abertas</button><div id="salas"></div></div>
+<div id="acoes"><button id="criarPriv">👥 Convidar</button><button id="abrirSalas">Salas</button><button id="deixar" style="display:none">Sair</button></div>`;
 tudo.append(lobby);
+Palco.montar(lobby.querySelector('#palco'));
 lobby.addEventListener('keydown',e=>e.stopPropagation());
 const el=s=>lobby.querySelector(s),msg=t=>el('#msg').textContent=t;
 try{el('#nome').value=localStorage.getItem('gradearena-nome')||''}catch(_){}
@@ -33,7 +45,7 @@ const aviso=document.createElement('div');$('#info').append(aviso);
 function botao(texto,estilo){const b=document.createElement('button');b.textContent=texto;b.style.cssText=estilo+';height:36px;display:none';tudo.insertBefore(b,lobby);return b}
 const convite=botao('Convidar','right:calc(12px + env(safe-area-inset-right,0px));top:calc(50px + env(safe-area-inset-top,0px))');
 const sair=botao('Sair','right:calc(96px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px))');
-convite.onclick=()=>{const u=location.href;if(navigator.share)navigator.share({url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>convite.textContent='Copiado',()=>prompt('Copie o link',u));else prompt('Copie o link',u)};
+convite.onclick=()=>{const u=location.href;if(navigator.share)navigator.share({url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>{convite.textContent='Copiado';msg('Link copiado, mande para os amigos')},()=>prompt('Copie o link',u));else prompt('Copie o link',u)};
 sair.onclick=()=>{url.searchParams.delete('sala');location.href=url};
 function meuNome(){const n=el('#nome').value.trim().slice(0,12)||'Jogador '+Math.floor(Math.random()*90+10);try{localStorage.setItem('gradearena-nome',n)}catch(_){}return n}
 
@@ -42,7 +54,7 @@ const construir0=construir,atirar0=atirar,editar0=editar;
 construir=()=>{if(!morto)construir0()};
 atirar=()=>{if(!morto)atirar0()};
 editar=()=>{if(!morto)editar0()};
-function setMorto(v){morto=v;boneco.visible=!v;if(v){fechar(0);segurando=false}}
+function setMorto(v){morto=v;window.assistindo=v;boneco.visible=!v;if(v){fechar(0);segurando=false}}
 
 // ---------- rivais ----------
 function etiqueta(texto){
@@ -89,7 +101,7 @@ function checarFim(){
   S.fase='fim';const v=vivos[0];if(v)v.vitorias++;
   const campeao=v&&v.vitorias>=META;
   todos({t:'aviso',texto:!v?'Empate':campeao?v.nome+' venceu a partida!':v.nome+' venceu a rodada'});estado();
-  S.timer=setTimeout(()=>{if(campeao)S.j.forEach(j=>j.vitorias=j.abates=0);novaRodada()},campeao?6000:3000);
+  S.timer=setTimeout(()=>{if(campeao)S.j.forEach(j=>j.vitorias=j.abates=0);if(campeao){S.fase='lobby';todos({t:'lobby',jog:lista()})}else novaRodada()},campeao?6000:3000);
 }
 function servidor(de,m){
   const eu=S&&S.j.get(de);if(!m||!eu)return;
@@ -112,14 +124,14 @@ function entrou(c,nome){
   let i=1;while(S.j.has(i))i++;
   const vivo=S.fase!=='jogando';
   S.j.set(i,{id:i,nome,conn:c,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo});
-  c.send({t:'oi',id:i,jog:lista(),pecas:[...S.pecas.values()]});
+  c.send({t:'oi',lobby:S.fase==='lobby',id:i,jog:lista(),pecas:[...S.pecas.values()]});
   if(S.fase==='espera')novaRodada();else estado();
   return i;
 }
 function saiu(i){
   if(!S.j.delete(i))return;
   todos({t:'saiu',id:i});
-  if(S.j.size<2)novaRodada();else{estado();checarFim()}
+  if(S.j.size<2&&S.fase!=='lobby')novaRodada();else{estado();checarFim()}
 }
 
 // ---------- cliente ----------
@@ -131,7 +143,7 @@ function desenhar(){
   aviso.textContent=[(sala.startsWith('pub')?'Sala pública ':'Sala ')+sala+' · '+placar.length+'/'+MAX_J,recado||(morto?'Você está assistindo':placar.length<2?'Aguardando jogadores':''),...linhas].filter(Boolean).join('\n');
 }
 function atualizar(jog){
-  placar=jog;
+  placar=jog;Palco.mostrar(jog,id);sala&&estadoLobby();
   for(const i of[...rivais.keys()])if(!jog.some(j=>j.id===i))removerRival(i);
   for(const j of jog){
     if(j.id===id){pontos=j.abates;continue}
@@ -144,9 +156,11 @@ function atualizar(jog){
 function receber(q){if(ed&&ed.q.k===q.k)fechar(ed.q.m);pecas.set(q.k,q);enviado.set(q.k,sig(q))}
 function limparPecas(){fechar(0);pecas.clear();enviado.clear()}
 function tratar(m){
-  if(m.t==='oi'){id=m.id;limparPecas();m.pecas.forEach(receber);redesenhar();setMorto(!m.jog.find(j=>j.id===id).vivo);atualizar(m.jog)}
+  if(m.t==='oi'){id=m.id;limparPecas();m.pecas.forEach(receber);redesenhar();setMorto(!m.jog.find(j=>j.id===id).vivo);atualizar(m.jog);if(!m.lobby)lobby.style.display='none'}
+  else if(m.t==='lobby'){setMorto(false);atualizar(m.jog);lobby.style.display='block';if(document.pointerLockElement)document.exitPointerLock();segurando=false}
   else if(m.t==='estado')atualizar(m.jog);
   else if(m.t==='rodada'){
+    lobby.style.display='none';
     limparPecas();redesenhar();setMorto(false);
     rivais.forEach(r=>r.visto=false);atualizar(m.jog);
     const eu=m.jog.find(j=>j.id===id).pos;p.set(eu.x,0,eu.z);yaw=eu.yaw;pitch=-.1;vx=vy=vz=camY=0;
@@ -169,9 +183,9 @@ const sig=q=>q.m+','+q.rot+','+q.hp;
 // ---------- salas ----------
 const temRede=()=>window.Peer?true:(msg('Sem multiplayer (PeerJS não carregou). Só o treino funciona.'),false);
 function soltar(){geracao++;if(busca){busca.destroy();busca=null}if(peer){peer.destroy();peer=null}}
-function voltar(texto){soltar();Carga.esconder();pronto=false;conn=null;S=null;url.searchParams.delete('sala');history.replaceState(null,'',url);lobby.style.display='flex';convite.style.display=sair.style.display='none';msg(texto)}
+function voltar(texto){soltar();Carga.esconder();pronto=false;conn=null;S=null;url.searchParams.delete('sala');history.replaceState(null,'',url);sala='';lobby.style.display='block';Palco.mostrar([{id:0,nome:''}],0);estadoLobby();convite.style.display=sair.style.display='none';msg(texto)}
 function dentro(chave){
-  Carga.esconder(500);sala=chave;pronto=true;lobby.style.display='none';document.activeElement&&document.activeElement.blur();
+  Carga.esconder(500);sala=chave;pronto=true;document.activeElement&&document.activeElement.blur();
   url.searchParams.set('sala',chave);history.replaceState(null,'',url);
   convite.style.display=sair.style.display='block';botsLigados(false);
 }
@@ -182,8 +196,8 @@ function criar(publica,n=0){
   setTimeout(()=>{if(g===geracao&&!pronto)voltar('Não conectou. Tente de novo.')},12000);
   eu.on('open',()=>{
     if(g!==geracao||pronto)return;
-    host=true;S={j:new Map([[0,{id:0,nome,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo:true}]]),pecas:new Map(),fase:'espera'};
-    dentro(chave);id=0;novaRodada();
+    host=true;S={j:new Map([[0,{id:0,nome,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo:true}]]),pecas:new Map(),fase:'lobby'};
+    dentro(chave);id=0;estado();
   });
   eu.on('connection',c=>{
     let i=null;
@@ -236,11 +250,22 @@ function procurar(){
   });
   eu.on('error',e=>{if(g===geracao&&e.type!=='peer-unavailable')el('#salas').textContent='Sem conexão'});
 }
+function estadoLobby(){
+  const b=el('#jogar'),na=!!sala;
+  el('#modo').textContent=na?'SALA '+sala.toUpperCase()+' · '+placar.length+'/'+MAX_J:'TREINO SOLO';
+  b.textContent=!na?'JOGAR':host?'COMEÇAR':'AGUARDE';b.disabled=na&&!host;
+  el('#nome').disabled=na;el('#criarPriv').textContent=na?'👥 Enviar convite':'👥 Convidar';
+  el('#abrirSalas').style.display=na?'none':'';el('#deixar').style.display=na?'':'none';
+  if(na)el('#painel').classList.remove('aberto');
+}
+lobby.querySelectorAll('[data-breve]').forEach(b=>b.onclick=()=>msg(b.dataset.breve+': em breve'));
+el('#abrirSalas').onclick=()=>el('#painel').classList.toggle('aberto');
+el('#deixar').onclick=()=>sair.onclick();
 el('#criarPub').onclick=()=>criar(true);
-el('#criarPriv').onclick=()=>criar(false);
+el('#criarPriv').onclick=()=>sala?convite.onclick():criar(false);
 el('#entrarCod').onclick=()=>{const c=el('#codigo').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');c?entrar(c):msg('Digite o código')};
 el('#atualizar').onclick=procurar;
-el('#treino').onclick=()=>{Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='block';botsLigados(true)};
+el('#jogar').onclick=()=>{if(sala){if(host)novaRodada();return}Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='block';botsLigados(true)};
 
 setInterval(()=>{
   if(!pronto)return;
@@ -261,6 +286,6 @@ requestAnimationFrame(function suave(t){
   requestAnimationFrame(suave);
 });
 const convidado=(url.searchParams.get('sala')||'').replace(/[^a-z0-9]/g,'');
-if(convidado){el('#codigo').value=convidado;msg('Convite recebido: digite seu nome e toque em Entrar')}
+if(convidado){el('#codigo').value=convidado;el('#painel').classList.add('aberto');msg('Convite recebido: digite seu nome e toque em Entrar')}
 procurar();
 })();

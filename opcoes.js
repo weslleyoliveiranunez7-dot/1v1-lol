@@ -7,7 +7,7 @@
   css.textContent='#opcoes{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;background:#3b2a4af2;border:2px solid #fff4e0aa;border-radius:14px;padding:14px;text-align:center;min-width:240px;z-index:5}#opcoes div{display:flex;gap:8px;justify-content:center;align-items:center;margin:8px 0}#opcoes button{position:static;height:44px}';
   document.head.append(css);
   const abrir=document.createElement('button');abrir.textContent='Opções';
-  abrir.style.cssText='right:calc(12px + env(safe-area-inset-right,0px));top:calc(92px + env(safe-area-inset-top,0px));height:36px';
+  abrir.style.cssText='right:calc(12px + env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px));height:36px';
   const painel=document.createElement('section');painel.id='opcoes';
   painel.innerHTML='Sensibilidade<div><button data-s="-0.1">−</button><b id="vsens"></b><button data-s="0.1">+</button></div>Qualidade gráfica<div><button data-m="desempenho">Desempenho</button><button data-m="visual">Visual</button></div><div><button data-f>Fechar</button></div>';
   tudo.append(abrir,painel);

@@ -85,7 +85,7 @@ const Carga=(()=>{
 const S=4,H=3,R=.4,MAX=600,T=THREE,$=s=>document.querySelector(s);
 const toque=matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('toque',toque);
-$('#ajuda').textContent=toque?'Toque para construir. Quebre com picareta ou tiro. Perto da parede, toque em ✎.':'WASD anda, Shift corre, C agacha/desliza, espaço pula, 1-4 peças, 5 rifle, 6 doze, 7 picareta. E edita, R reseta ou recarrega.';
+$('#ajuda').textContent=toque?'Toque para construir. Quebre com picareta ou tiro. Perto da parede, toque em ✎.':'WASD anda, Shift corre, V troca a visão, C agacha/desliza, espaço pula, 1-4 peças, 5 rifle, 6 doze, 7 picareta. E edita, R reseta ou recarrega.';
 const ren=new T.WebGLRenderer({antialias:!toque,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,toque?1:1.25);ren.setPixelRatio(pr);const tudo=$('#tudo');tudo.prepend(ren.domElement);let girado=false,L=1,A=1;
 const cena=new T.Scene();function textura(w,h,pintarT){const c=document.createElement('canvas');c.width=w;c.height=h;pintarT(c.getContext('2d'));return new T.CanvasTexture(c)}
@@ -189,6 +189,7 @@ function criarBoneco(){
     for(const i of itens){
       const alvo=i.t===equip&&!guardando?1:0;
       i.m=alvo?Math.min(1,i.m+dt/.18):Math.max(0,i.m-dt/.16);
+      i.o.visible=!g.primeira||i.m>.05;
       const m=i.m,arco=Math.sin(m*Math.PI);puxa=Math.max(puxa,arco);
       i.o.position.set(.2,.28,.3).lerp(i.costas,1-m);i.o.position.y+=arco*.4;
       i.o.rotation.set(i.giro.x*(1-m),0,i.giro.z*(1-m));
@@ -211,6 +212,12 @@ function criarBoneco(){
     bracos[1].rotation.z=(1-anim)*-.08;bracos[0].rotation.z=(1-anim)*.08;
   }
   g.picareta=pic;
+  // só braços e armas, para a visão em 1ª pessoa
+  g.soBracos=()=>{
+    g.primeira=true;for(const j of pernas)j.visible=false;
+    for(const c of tronco.children)c.visible=bracos.includes(c)||itens.some(i=>i.o===c);
+    for(const b of bracos){b.children[0].visible=false;b.children[1].visible=false}
+  };
   const tronco=new T.Group();tronco.position.y=.82;
   for(const c of [...g.children])if(!pernas.includes(c)){c.position.y-=.82;tronco.add(c)}
   g.add(tronco);
@@ -236,6 +243,11 @@ function criarBoneco(){
 }
 const boneco=criarBoneco();cena.add(boneco);
 const picareta=boneco.picareta;
+const maos=criarBoneco();maos.soBracos();
+const suporte=new T.Group();suporte.add(maos);suporte.position.set(0,-1.45,-.25);suporte.rotation.y=Math.PI;suporte.scale.x=-1;
+cam.add(suporte);cena.add(cam);
+let primeira=false;
+try{primeira=localStorage.getItem('battlegrounds-visao')==='1'}catch(_){}
 
 const pecas=new Map(),grade=new Map(),VAZIO=[];
 const cel=(x,z)=>grade.get((x+4096)*8192+z+4096)||VAZIO;
@@ -243,6 +255,7 @@ function indexar(){grade.clear();for(const q of pecas.values()){const k=(q.x+409
 const p=new T.Vector3(2,0,2);let vy=0,noChao=true,yaw=0,pitch=-.1,tipo=0,segurando=false;
 const teclas={},joy={x:0,y:0};
 let vx=0,vz=0,coiote=0,buffer=0,camY=0,dist=1,agachado=false,desliza=0,olho=1.6,pose=0,escalou=0,golpes=0,recargaVis=0;
+function trocarVisao(){primeira=!primeira;try{localStorage.setItem('battlegrounds-visao',primeira?'1':'0')}catch(_){}}
 function agachar(){
   agachado=!agachado;
   const v=Math.hypot(vx,vz);
@@ -382,15 +395,17 @@ function mover(eixo,d){
 }
 function pular(){if(agachado){agachado=false;desliza=0}buffer=.13}
 
-addEventListener('keydown',e=>{teclas[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)pular()}const n=+e.key;if(n>0&&n<9){fechar(ed&&ed.m);escolher(n-1)}if(e.code==='KeyE'&&!e.repeat)editar();if(e.code==='KeyC'&&!e.repeat)agachar();if(e.code==='KeyR')ed?fechar(0):recarregar()});
+addEventListener('keydown',e=>{teclas[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)pular()}const n=+e.key;if(n>0&&n<9){fechar(ed&&ed.m);escolher(n-1)}if(e.code==='KeyE'&&!e.repeat)editar();if(e.code==='KeyC'&&!e.repeat)agachar();if(e.code==='KeyV'&&!e.repeat)trocarVisao();if(e.code==='KeyR')ed?fechar(0):recarregar()});
 addEventListener('keyup',e=>teclas[e.code]=0);
 addEventListener('blur',()=>{for(const k in teclas)teclas[k]=0;segurando=false});
-function escolher(i){tipo=i;$('#fogo').style.display=toque&&i>3&&i<7?'block':'none';$('#recarga').style.display=toque&&(i===4||i===5)?'block':'none';boneco.usar(i);segurando=false;document.querySelectorAll('#barra button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i))}
+function escolher(i){tipo=i;maos.usar(i);$('#fogo').style.display=toque&&i>3&&i<7?'block':'none';$('#recarga').style.display=toque&&(i===4||i===5)?'block':'none';boneco.usar(i);segurando=false;document.querySelectorAll('#barra button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i))}
 escolher(6);
 document.querySelectorAll('#barra button').forEach(b=>{
   b.onpointerdown=e=>{e.preventDefault();fechar(ed&&ed.m);escolher(+b.dataset.t);if(toque&&(tipo<4||tipo===7)){segurando=true;b.setPointerCapture(e.pointerId)}};
   b.onpointerup=b.onpointercancel=()=>segurando=false;
 });
+const visao=document.createElement('button');visao.textContent='1ª/3ª';visao.style.cssText='right:calc(74px + env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px));height:36px';
+visao.onclick=()=>{visao.blur();trocarVisao()};tudo.append(visao);
 $('#agacha').onpointerdown=e=>{e.preventDefault();agachar()};
 $('#pulo').onpointerdown=e=>{e.preventDefault();pular()};
 
@@ -472,6 +487,11 @@ function quadro(t){
   let livre=1;for(let i=1;i<=24;i++)if(tapado(p.x+ox2*i/24,base+oy2*i/24,p.z+oz2*i/24)){livre=Math.max(.12,(i-1)/24);break}
   dist=livre<dist?livre:dist+(livre-dist)*(1-Math.exp(-6*dt));
   cam.position.set(p.x+ox2*dist,Math.max(.3,base+oy2*dist),p.z+oz2*dist);boneco.visible=dist>.25;
+  const fp=primeira&&!window.assistindo;suporte.visible=fp;
+  if(fp){
+    cam.position.set(p.x,camY+olho+.1,p.z);boneco.visible=false;
+    maos.rec=recargaVis;maos.andar(p.x,p.z,dt,0,0);
+  }else if(window.assistindo)boneco.visible=false;
   const fov=corre&&Math.hypot(vx,vz)>8.5?83:75;
   if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(1-Math.exp(-8*dt));cam.updateProjectionMatrix()}
   cam.lookAt(cam.position.x+s*cp,cam.position.y+sp,cam.position.z+c*cp);
@@ -495,9 +515,9 @@ function atirar(){
   const w=armas[tipo-4];if(!w||ed||cadencia>0||recArma===w)return;
   if(!w.pente)return recarregar();
   recArma=null;w.pente--;cadencia=w.espera;
-  boneco.atira();golpes++;
+  boneco.atira();maos.atira();golpes++;
   const corpo=tipo===6;if(!corpo)Som.tiro(tipo===5);
-  raio.near=4.8;const h=mirar(L/2,A/2,malhas.concat(alvos.filter(a=>a.m.visible).map(a=>a.m)))[0];raio.near=0;
+  raio.near=primeira&&!window.assistindo?0:4.8;const h=mirar(L/2,A/2,malhas.concat(alvos.filter(a=>a.m.visible).map(a=>a.m)))[0];raio.near=0;
   const de=p.clone();de.y+=1.3;
   const fim=h?h.point:raio.ray.at(80,new T.Vector3());if(!corpo)risco(de,fim);
   if(!h||de.distanceTo(h.point)>w.alcance)return;
@@ -541,6 +561,8 @@ redesenhar();
 requestAnimationFrame(quadro);
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="palco.js"></script>
 <script src="rede.js"></script>
+<script src="hud.js"></script>
 </body>
 </html>
