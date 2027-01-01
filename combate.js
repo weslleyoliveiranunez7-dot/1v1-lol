@@ -52,6 +52,7 @@ const Extra=(()=>{
     braco(arma,d.dir,[-.12,-.42,-.42]);const esq=braco(arma,d.esq,[.48,-.4,-.1]);
     g.visible=false;vCena.add(g);modelos[t]={g,arma,esq,bomba:+t===5?arma.children[2]:null,d};
   }
+  window.ModelosFP=modelos;
   const chama=new T.Group(),matChama=new T.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending});
   for(let i=0;i<3;i++){const m=new T.Mesh(new T.PlaneGeometry(.26,.07),matChama);m.rotation.z=i*Math.PI/3;chama.add(m)}
   chama.visible=false;

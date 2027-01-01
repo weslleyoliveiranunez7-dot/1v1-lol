@@ -88,3 +88,20 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 ## Atualização: HUD com cartões de armas
 - Armas em cartões com munição, barra Vivos/Abates, menu na engrenagem, HP embaixo
 - Correr (travado), pular e agachar juntos na borda direita; editor com transparência e tamanho
+
+## Atualização: visual
+- visual.js (novo): grama 3D com vento, céu, árvores, pedras e nuvens; lobby novo
+- Personagem remodelado; replay com câmera suave, tiro em câmera lenta, onda de impacto e barra
+- Falta testar no aparelho
+
+## Atualização: construção e movimento
+- avancado.js (novo): caixa instantânea (Q), esquiva (X), pulo duplo e impulso na parede, edições Porta/Janela/Mureta
+- Falta testar no aparelho e online
+
+## Atualização: arsenal
+- arsenal.js (novo): cores por arma, adesivos JPG/PNG, inventário e presets (salvos no aparelho)
+- Rivais ainda não veem as personalizações. Falta testar no aparelho
+
+## Atualização: polimento
+- Grama se ajusta ao FPS; memória liberada no replay e no arsenal
+- Lobby, arsenal e treino abriram sem erro de script com 3D simulado; falta testar no aparelho

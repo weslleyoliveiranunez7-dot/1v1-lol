@@ -14,6 +14,7 @@ const Palco=(()=>{
     for(let i=0;i<8;i++){
       const b=new T.Mesh(new T.CylinderGeometry(.75,.8,.12,28),new T.MeshBasicMaterial({transparent:true,opacity:.55}));
       b.position.set(posX(i),-.08,i?-.7:0);cena.add(b);bases.push(b);
+      const anel=new T.Mesh(new T.TorusGeometry(.8,.035,8,48),new T.MeshBasicMaterial({color:'#ffe81a'}));anel.rotation.x=Math.PI/2;anel.position.y=.07;b.add(anel);
     }
     requestAnimationFrame(quadro);
   }
@@ -40,7 +41,7 @@ const Palco=(()=>{
     bases.forEach((b,i)=>{
       const j=grupo[i];b.visible=i<vagas;b.material.color.set(j?'#7fe9ff':'#33508f');
       if(!b.visible)return;
-      if(j){const g=boneco(j);g.position.set(posX(i),0,b.position.z);g.rotation.y=-posX(i)*.06;g.andar(0,0,dt,0,0)}
+      if(j){const g=boneco(j);g.position.set(posX(i),0,b.position.z);g.rotation.y=-posX(i)*.06+Math.sin(t/1400+i)*.22;g.andar(0,0,dt,0,0)}
       const v=new T.Vector3(posX(i),j?2.3:.9,b.position.z).project(cam);
       const txt=j?(j.id===0&&grupo.length>1?'👑 ':'')+(j.id===meu?'Você':j.nome):'+';
       html+=`<span class="${j?'etq':'vaga'}" style="left:${(v.x+1)*50}%;top:${(1-v.y)*50}%">${txt.replace(/</g,'&lt;')}</span>`;

@@ -85,7 +85,7 @@ const Carga=(()=>{
 const S=4,H=3,R=.4,MAX=600,T=THREE,$=s=>document.querySelector(s);
 const toque=matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('toque',toque);
-$('#ajuda').textContent=toque?'Toque para construir. Quebre com picareta ou tiro. Perto da parede, toque em ✎.':'WASD anda, Shift corre, V troca a visão, C agacha/desliza, espaço pula, 1-4 peças, 5 rifle, 6 escopeta, 7 picareta, 9 sniper. Botão direito mira, F inspeciona. E edita, R reseta ou recarrega.';
+$('#ajuda').textContent=toque?'Toque para construir. Quebre com picareta ou tiro. Perto da parede, toque em ✎.':'WASD anda, Shift corre, V troca a visão, C agacha/desliza, espaço pula, 1-4 peças, 5 rifle, 6 escopeta, 7 picareta, 9 sniper, Q caixa, X esquiva, espaço no ar pula de novo. Botão direito mira, F inspeciona. E edita, R reseta ou recarrega.';
 const ren=new T.WebGLRenderer({antialias:!toque,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,toque?1:1.25);ren.setPixelRatio(pr);const tudo=$('#tudo');tudo.prepend(ren.domElement);let girado=false,L=1,A=1;
 const cena=new T.Scene();function textura(w,h,pintarT){const c=document.createElement('canvas');c.width=w;c.height=h;pintarT(c.getContext('2d'));return new T.CanvasTexture(c)}
@@ -121,7 +121,7 @@ let pts=[];const vt=new T.Vector3();
 const fantasma=new T.Mesh(geos[0],new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}));cena.add(fantasma);
 
 const matAzul=new T.MeshLambertMaterial({color:'#6f9ee8'}),matEscuro=new T.MeshLambertMaterial({color:'#2b3f73'}),matArma=new T.MeshLambertMaterial({color:'#20222c'});
-const matPele=new T.MeshLambertMaterial({color:'#f0b48a'}),matCabelo=new T.MeshLambertMaterial({color:'#57e0d0'}),matCalca=new T.MeshLambertMaterial({color:'#7a2450'}),
+const matPele=new T.MeshLambertMaterial({color:'#f0b48a'}),matCabelo=new T.MeshLambertMaterial({color:'#4a2c17'}),matCalca=new T.MeshLambertMaterial({color:'#4b5238'}),
   matMetal=new T.MeshLambertMaterial({color:'#8d95a5'}),matMadeira=new T.MeshLambertMaterial({color:'#9a5b2e'}),matBranco=new T.MeshLambertMaterial({color:'#f4f1ea'}),matLuz=new T.MeshBasicMaterial({color:'#ff4fb0'});
 function criarBoneco(){
   const g=new T.Group(),Y=new T.Vector3(0,1,0);
@@ -134,24 +134,32 @@ function criarBoneco(){
     const de=new T.Vector3(...a),v=new T.Vector3(...b).sub(de),m=tubo(g,r2,r1,v.length(),mat,0,0,0);
     m.position.copy(de).addScaledVector(v,.5);m.quaternion.setFromUnitVectors(Y,v.normalize());bola(g,r2,mat,...b);
   }
-  // tronco: jaqueta (cor do jogador), gola, cinto e mochila
-  tubo(g,.31,.23,.5,matAzul,0,1.23,0).scale.z=.72;
-  tubo(g,.25,.25,.08,matBranco,0,.96,0).scale.z=.72;
-  tubo(g,.23,.21,.16,matCalca,0,.86,0).scale.z=.75;
-  tubo(g,.15,.2,.1,matBranco,0,1.5,0);
-  caixa(g,.035,.42,.02,matBranco,0,1.24,.2);caixa(g,.1,.1,.03,matArma,0,.96,.19);
-  caixa(g,.34,.36,.16,matEscuro,0,1.24,-.27);caixa(g,.24,.12,.06,matAzul,0,1.15,-.37);
-  caixa(g,.05,.18,.02,matLuz,-.05,1.3,-.36).rotation.z=.5;caixa(g,.05,.18,.02,matLuz,.05,1.3,-.36).rotation.z=-.5;
-  // cabeça: rosto, visor e cabelo espetado
-  tubo(g,.08,.09,.1,matPele,0,1.56,0);bola(g,.2,matPele,0,1.74,0);
-  caixa(g,.3,.08,.08,matArma,0,1.76,.16);caixa(g,.22,.025,.02,matLuz,0,1.76,.205);
-  no(g,new T.SphereGeometry(.22,10,6,0,Math.PI*2,0,Math.PI*.5),matCabelo,0,1.77,-.02).rotation.x=-.3;
-  for(const[x,y,z,rx,rz]of[[0,1.98,.06,.5,0],[-.11,1.95,0,.1,.6],[.11,1.95,0,.1,-.6],[0,1.95,-.11,-.7,0],[-.1,1.85,-.17,-1.3,.4],[.1,1.85,-.17,-1.3,-.4]])
-    no(g,new T.ConeGeometry(.08,.24,5),matCabelo,x,y,z).rotation.set(rx,0,rz);
+  // tronco: colete tático (detalhes na cor do jogador), ombreiras, cinto e mochila
+  tubo(g,.32,.22,.5,matAzul,0,1.23,0,12).scale.z=.7;
+  caixa(g,.4,.34,.1,matEscuro,0,1.25,.19);caixa(g,.28,.06,.02,matAzul,0,1.36,.25);
+  for(const x of[-.12,0,.12])caixa(g,.1,.13,.06,matArma,x,1.16,.25);
+  for(const x of[-.15,.15])caixa(g,.07,.22,.03,matArma,x,1.42,.2).rotation.x=-.25;
+  for(const x of[-.33,.33]){const o=bola(g,.15,matEscuro,x,1.44,0);o.scale.set(1,.65,1.1)}
+  tubo(g,.24,.24,.09,matArma,0,.96,0,12).scale.z=.75;caixa(g,.09,.07,.03,matMetal,0,.96,.19);
+  for(const x of[-.22,.22])caixa(g,.1,.12,.1,matEscuro,x,.93,.08);
+  tubo(g,.23,.21,.16,matCalca,0,.86,0,12).scale.z=.75;
+  caixa(g,.36,.4,.18,matEscuro,0,1.24,-.28);caixa(g,.26,.14,.07,matAzul,0,1.14,-.39);
+  cano(g,.08,.4,matMadeira,0,1.5,-.28).rotation.set(0,0,Math.PI/2);
+  tubo(g,.13,.18,.1,matAzul,0,1.51,0);
+  // cabeça: rosto, olhos e capacete com óculos
+  tubo(g,.08,.09,.1,matPele,0,1.56,0);bola(g,.19,matPele,0,1.73,0).scale.set(.95,1.05,.95);
+  for(const x of[-.065,.065]){caixa(g,.05,.035,.02,matBranco,x,1.74,.175);caixa(g,.022,.03,.02,matArma,x,1.74,.187);caixa(g,.07,.016,.02,matCabelo,x,1.775,.18)}
+  bola(g,.028,matPele,0,1.705,.185);caixa(g,.07,.014,.02,matCalca,0,1.645,.17);
+  for(const x of[-.18,.18])bola(g,.035,matPele,x,1.73,0);
+  no(g,new T.SphereGeometry(.22,16,8,0,Math.PI*2,0,Math.PI*.5),matEscuro,0,1.8,-.01);
+  tubo(g,.228,.228,.04,matAzul,0,1.81,-.01,16);
+  caixa(g,.24,.07,.04,matArma,0,1.86,.19);for(const x of[-.058,.058])caixa(g,.09,.045,.02,matLuz,x,1.86,.215);
+  bola(g,.16,matCabelo,0,1.73,-.07);
   const pernas=[-.13,.13].map(x=>{const j=new T.Group();j.position.set(x,.82,0);g.add(j);
-    tubo(j,.12,.095,.38,matCalca,0,-.19,0);bola(j,.095,matCalca,0,-.39,0);caixa(j,.13,.12,.05,matEscuro,0,-.39,.08);
-    tubo(j,.095,.085,.24,matCalca,0,-.51,0);tubo(j,.11,.11,.16,matArma,0,-.69,0);
-    caixa(j,.2,.1,.32,matArma,0,-.75,.05);caixa(j,.21,.035,.33,matBranco,0,-.805,.05);return j});
+    tubo(j,.125,.095,.38,matCalca,0,-.19,0,10);bola(j,.095,matCalca,0,-.39,0);caixa(j,.15,.14,.08,matEscuro,0,-.39,.08);
+    caixa(j,.06,.18,.12,matArma,x>0?.12:-.12,-.2,0);
+    tubo(j,.095,.08,.24,matCalca,0,-.51,0,10);tubo(j,.12,.11,.19,matMadeira,0,-.68,0,10);
+    caixa(j,.21,.1,.3,matMadeira,0,-.745,.05);bola(j,.105,matMadeira,0,-.75,.17).scale.set(1,.6,1);caixa(j,.23,.045,.38,matArma,0,-.8,.07);return j});
   // braços segurando a arma
   const bracos=[[[.32,1.4,0],[.43,1.14,.02],[.23,1.06,.3]],[[-.32,1.4,0],[-.24,1.12,.3],[.13,1.09,.6]]].map(([o,c,m])=>{
     const ini=g.children.length;
@@ -324,7 +332,7 @@ const molas=new T.Group();cena.add(molas);
 const molaGeo=new T.CylinderGeometry(S*.34,S*.38,.14,16),molaMat=new T.MeshBasicMaterial({color:'#3fe0ff'});
 function redesenhar(){
   molas.clear();for(const q of pecas.values())if(q.tr){const m=new T.Mesh(molaGeo,molaMat);m.position.set(q.px,q.py+.1,q.pz);molas.add(m)}
-  indexar();pts=[];malhas.forEach(m=>{m.count=0;m.ids=[]});
+  indexar();window.Grama&&Grama.mascara();pts=[];malhas.forEach(m=>{m.count=0;m.ids=[]});
   for(const q of pecas.values()){
     if(q===(ed&&ed.q))continue;
     if(!q.m)por(q.t,q,0,0,0);
@@ -597,11 +605,14 @@ $('#fogo').onpointerup=$('#fogo').onpointercancel=()=>segurando=false;
 redesenhar();
 requestAnimationFrame(quadro);
 </script>
+<script src="visual.js"></script>
 <script src="combate.js"></script>
 <script src="turnos.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="palco.js"></script>
 <script src="rede.js"></script>
 <script src="hud.js"></script>
+<script src="avancado.js"></script>
+<script src="arsenal.js"></script>
 </body>
 </html>
