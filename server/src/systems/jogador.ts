@@ -7,6 +7,7 @@ export class Jogador {
   yaw = 0;
   ack = 0;
   nome = '';
+  conta = '';
   private fila: Entrada[] = [];
   private ultimo = 0;
   private credito = 0;
