@@ -149,6 +149,7 @@
         return g;
     }
     const botao = document.createElement('button');
+    botao.id = 'luvas';
     const rotulo = () => { botao.textContent = '🧤 ' + MODELOS[atual][0]; };
     const proxima = () => {
         atual = (atual + 1) % MODELOS.length;

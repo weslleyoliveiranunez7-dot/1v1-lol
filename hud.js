@@ -2,6 +2,8 @@
 (()=>{
 // ícones próprios, traço branco numa grade de 24x24
 const IC={
+  caixa:'<path d="M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+  esquiva:'<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>',
   fogo:'<path d="M5 5c4 0 7 1 10 4l-6 6C6 12 5 9 5 5zM16 10l2 2-6 6-2-2M17 18l3 1M18 15h3M15 19l1 3"/>',
   correr:'<circle cx="15" cy="4.5" r="2"/><path d="M8 10l4-2 3 2 2 3h3M12 8l-2 7 4 2v5M10 15l-3 3H3"/>',
   engrenagem:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/>',
@@ -47,6 +49,8 @@ const MAPA={
   slot4:[69,18,0],slot5:[77.8,18,0],slot8:[86.6,18,0],slot6:[95.4,18,0],
   // construções
   slot0:[71.8,33,12],slot1:[77.6,33,12],slot2:[83.4,33,12],slot3:[89.2,33,12],slot7:[95,33,12],
+  // caixa ao lado das construções; esquiva no canto de baixo, junto dos movimentos
+  bcaixa:[66,33,12],besquiva:[85,93,12],
   // menu
   engrenagem:[97,5,9]
 };
@@ -66,7 +70,7 @@ let regras=`
 #tudo #editar{border-color:#ffd21c;color:#ffd21c}
 #tudo #convite.ok{border-color:#4ee01c;color:#4ee01c}
 #fogo,#recarga,#editar,#mirar,#inspecionar{display:none}
-.hb.slot,#pulo,#agacha,#correr,#fogo2,#visao,#hudbtn,#engrenagem{display:grid}
+#bcaixa,#besquiva,.hb.slot,#pulo,#agacha,#correr,#fogo2,#visao,#hudbtn,#engrenagem{display:grid}
 body.toque #fogo{display:grid!important}
 body:not(.toque) #correr,body:not(.toque) #pulo,body:not(.toque) #agacha,body:not(.toque) #fogo2,body:not(.toque) #joyguia{display:none}
 #joyguia{position:absolute;left:11%;top:77%;width:calc(var(--u)*28);height:calc(var(--u)*28);transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #ffffff2e;pointer-events:none}
@@ -108,6 +112,9 @@ body.toque #ajuda{display:none}
 #info{font-size:11px;font-weight:400;line-height:1.35}
 #edicao{position:absolute;left:45%;top:74%;bottom:auto}
 body.replay #vivos,body.replay #menu{visibility:hidden}
+#tudo .hb.espera{opacity:.4}
+#menu{align-items:center}
+#tudo #menu #luvas{position:static!important;height:40px;white-space:nowrap}
 #hudcamada{position:absolute;inset:0;z-index:30;display:none;touch-action:none;background:#0003}
 #hudpainel{position:absolute;left:46%;top:0;transform:translateX(-50%);width:min(330px,46%);padding:10px 12px 0;background:#15171cf2;font:700 12px system-ui,sans-serif;text-align:center}
 #hudpainel .linha{display:flex;gap:10px;margin-bottom:8px}
@@ -149,6 +156,8 @@ correrBt.setAttribute('aria-label','Correr');engrenagem.setAttribute('aria-label
 correrBt.onpointerdown=e=>{e.preventDefault();setCorrer(!correr)};
 engrenagem.onclick=()=>{engrenagem.blur();menu.classList.toggle('aberto')};
 menu.append(el('visao'),hudbtn,el('convite'),el('sair'));
+if(el('luvas'))menu.append(el('luvas'));
+novo('button','bcaixa').setAttribute('aria-label','Caixa');novo('button','besquiva').setAttribute('aria-label','Esquiva');
 el('abates').innerHTML='ABATES <b id="nkill">0</b>';
 
 // troca texto e emoji por ícone
@@ -162,7 +171,7 @@ document.querySelectorAll('#barra button').forEach(b=>{
     cartoes.push([t,b.querySelector('b')]);
   }else{vestir(b,'p'+t);b.classList.add('slot','peca')}
 });
-for(const[id,ic]of[['fogo','fogo'],['fogo2','fogo'],['correr','correr'],['pulo','pulo'],['agacha','agacha'],['mirar','mirar'],['recarga','recarga'],['editar','editar'],['inspecionar','inspecionar'],['visao','visao'],['hudbtn','hud'],['convite','convite'],['sair','sair'],['engrenagem','engrenagem']])
+for(const[id,ic]of[['fogo','fogo'],['fogo2','fogo'],['correr','correr'],['pulo','pulo'],['agacha','agacha'],['mirar','mirar'],['recarga','recarga'],['editar','editar'],['inspecionar','inspecionar'],['visao','visao'],['hudbtn','hud'],['convite','convite'],['sair','sair'],['engrenagem','engrenagem'],['bcaixa','caixa'],['besquiva','esquiva']])
   vestir(el(id),ic);
 
 // munição nos cartões, jogadores vivos e cor da vida

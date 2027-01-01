@@ -1,15 +1,9 @@
 // Construção avançada, edição rápida e novas mecânicas de movimento
 (()=>{
   const parado=()=>window.assistindo||(window.Turnos&&Turnos.preso());
-  const css=document.createElement('style');
-  css.textContent=`#extras{position:absolute;left:50%;top:calc(48px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;gap:8px}
-#extras button{position:static;width:58px;height:46px;min-width:0;background:#0b0d1a88;font-size:18px;line-height:1}
-#extras small{display:block!important;font-size:9px;margin-top:2px}#extras button.espera{opacity:.4}
-#extras button:active{transform:scale(.92);background:#ff6f59cc}
-body.replay #extras{visibility:hidden}`;
-  document.head.append(css);
-  const barra=document.createElement('div');barra.id='extras';tudo.insertBefore(barra,document.getElementById('lobby'));
+  // botões criados pelo hud.js (posição editável no editor de HUD)
   function botao(pai,icone,nome,acao){const b=document.createElement('button');b.innerHTML=icone+'<small>'+nome+'</small>';b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();acao()};pai.append(b);return b}
+  function ligar(id,acao){const b=document.getElementById(id);b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();acao()};return b}
 
   // caixa instantânea: 4 paredes e teto em volta de você
   let prontaCaixa=0;
@@ -26,7 +20,7 @@ body.replay #extras{visibility:hidden}`;
 
   // esquiva: impulso curto na direção do movimento
   let prontaEsquiva=0;
-  const bDash=botao(barra,'»','Esquiva',esquiva);
+  const bDash=ligar('besquiva',esquiva);
   function esquiva(){
     const t=performance.now();if(parado()||t<prontaEsquiva)return;prontaEsquiva=t+2000;bDash.classList.add('espera');setTimeout(()=>bDash.classList.remove('espera'),2000);
     const v=Math.hypot(vx,vz),dx=v>1?vx/v:Math.sin(yaw),dz=v>1?vz/v:Math.cos(yaw);
@@ -34,7 +28,7 @@ body.replay #extras{visibility:hidden}`;
     (function passo(a){const dt=Math.max(0,Math.min(.033,(a-antes)/1000));antes=a;
       if(a-t>180||parado())return;mover('x',dx*20*dt);mover('z',dz*20*dt);requestAnimationFrame(passo)})(t);
   }
-  const bCaixa=botao(barra,'▣','Caixa',caixa);
+  const bCaixa=ligar('bcaixa',caixa);
 
   // pulo duplo e impulso na parede
   let usouDuplo=false;const pular0=pular;
