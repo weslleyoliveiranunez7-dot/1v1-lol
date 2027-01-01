@@ -34,10 +34,11 @@ button.on{background:#ff6f59}
 #barra button{position:static;width:50px;min-width:0;height:54px;padding:0;border-radius:4px;background:#0004;font-size:22px;line-height:1}
 #barra button small{display:block;font-size:9px;margin-top:3px}
 #barra button.on{border:3px solid #fff;background:#ff6f59aa}
+#agacha{right:calc(110px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;font-size:26px}
 #pulo{right:calc(30px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;font-size:28px}
 #joy{position:fixed;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid #fff6;display:none;pointer-events:none}
 #joy i{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#fff8}
-body:not(.toque) #pulo{display:none}
+body:not(.toque) #pulo,body:not(.toque) #agacha{display:none}
 #carga{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#6b4a9c,#1d1433 75%);text-align:center}
 #carga.fim{display:none}
 #carga svg{width:110px;height:110px;animation:flutua 1.6s ease-in-out infinite}
@@ -63,6 +64,7 @@ body:not(.toque) #pulo{display:none}
 <div id="status"><span>✚</span><b id="vnum">100</b><div class="t"><i id="vbar"></i></div></div>
 <div id="abates">💀 <b id="nkill">0</b></div><div id="municao"></div>
 <button id="fogo">➶</button><button id="recarga" aria-label="Recarregar">↻</button>
+<button id="agacha" aria-label="Agachar ou deslizar">⤓</button>
 <button id="pulo" aria-label="Pular">⤒</button>
 <button id="editar" aria-label="Editar parede">✎</button>
 <div id="edicao"><button id="ok">Confirmar</button><button id="reset">Resetar</button></div>
@@ -83,7 +85,7 @@ const Carga=(()=>{
 const S=4,H=3,R=.4,MAX=600,T=THREE,$=s=>document.querySelector(s);
 const toque=matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('toque',toque);
-$('#ajuda').textContent=toque?'Toque para construir. Quebre com picareta ou tiro. Perto da parede, toque em ✎.':'WASD anda, Shift corre, espaço pula, 1-4 peças, 5 rifle, 6 doze, 7 picareta. E edita, R reseta ou recarrega.';
+$('#ajuda').textContent=toque?'Toque para construir. Quebre com picareta ou tiro. Perto da parede, toque em ✎.':'WASD anda, Shift corre, C agacha/desliza, espaço pula, 1-4 peças, 5 rifle, 6 doze, 7 picareta. E edita, R reseta ou recarrega.';
 const ren=new T.WebGLRenderer({antialias:!toque,powerPreference:'high-performance'});
 let pr=Math.min(devicePixelRatio,toque?1:1.25);ren.setPixelRatio(pr);const tudo=$('#tudo');tudo.prepend(ren.domElement);let girado=false,L=1,A=1;
 const cena=new T.Scene();function textura(w,h,pintarT){const c=document.createElement('canvas');c.width=w;c.height=h;pintarT(c.getContext('2d'));return new T.CanvasTexture(c)}
@@ -175,16 +177,18 @@ function criarBoneco(){
   g.add(tronco);
   let passo=0,ux=0,uz=0,uy=0,ar=0,ag=0,tempo=0;
   g.cair=()=>ag=.22;
-  g.andar=(x,z,dt,y=0)=>{
+  g.andar=(x,z,dt,y=0,pose=0)=>{
     const d=Math.hypot(x-ux,z-uz),vel=d<2?d/dt:0,sobe=(y-uy)/dt;ux=x;uz=z;uy=y;tempo+=dt;
     ar=Math.abs(sobe)>3.5&&Math.abs(sobe)<25?.12:ar-dt;ag=Math.max(0,ag-dt);
     const no_ar=ar>0,anda=vel>.8&&!no_ar,forca=Math.min(1,vel/10);if(anda)passo+=d*1.8;
     const k=Math.min(1,dt*16),passada=anda?Math.sin(passo)*(.45+forca*.5):0;
-    const pe=no_ar?-.7:passada,pd=no_ar?.35:-passada;
+    const pe=pose===2?-1.4:no_ar?-.7:passada,pd=pose===2?-1.15:no_ar?.35:-passada;
+    const quadril=pose===2?.3:pose===1?.47:.82;
+    for(const j of pernas){j.position.y+=(quadril-j.position.y)*k;j.scale.y+=((pose===1?.57:1)-j.scale.y)*k}
     pernas[0].rotation.x+=(pe-pernas[0].rotation.x)*k;pernas[1].rotation.x+=(pd-pernas[1].rotation.x)*k;
-    const alto=.82+(anda?Math.abs(Math.cos(passo))*.07*forca:Math.sin(tempo*2.2)*.012)-ag*.8;
+    const alto=quadril+(anda?Math.abs(Math.cos(passo))*.07*forca:Math.sin(tempo*2.2)*.012)-ag*.8;
     tronco.position.y+=(alto-tronco.position.y)*k;
-    tronco.rotation.x+=((no_ar?.08:anda?forca*.22:0)+ag-tronco.rotation.x)*k;
+    tronco.rotation.x+=((pose===2?-.6:pose===1?.35:no_ar?.08:anda?forca*.22:0)+ag-tronco.rotation.x)*k;
     tronco.rotation.y+=((anda?Math.sin(passo)*.08:0)-tronco.rotation.y)*k;
   };
   return g;
@@ -197,7 +201,19 @@ const cel=(x,z)=>grade.get((x+4096)*8192+z+4096)||VAZIO;
 function indexar(){grade.clear();for(const q of pecas.values()){const k=(q.x+4096)*8192+q.z+4096;let l=grade.get(k);if(!l)grade.set(k,l=[]);l.push(q)}}
 const p=new T.Vector3(2,0,2);let vy=0,noChao=true,yaw=0,pitch=-.1,tipo=0,segurando=false;
 const teclas={},joy={x:0,y:0};
-let vx=0,vz=0,coiote=0,buffer=0,camY=0,dist=1;
+let vx=0,vz=0,coiote=0,buffer=0,camY=0,dist=1,agachado=false,desliza=0,olho=1.6,pose=0,escalou=0;
+function agachar(){
+  agachado=!agachado;
+  const v=Math.hypot(vx,vz);
+  if(agachado&&noChao&&v>8.5){desliza=.7;vx*=13.5/v;vz*=13.5/v}else desliza=0;
+}
+// na frente há uma parede baixa o bastante para subir? devolve a altura a vencer
+function beirada(dx,dz){
+  const x=p.x+dx*.6,z=p.z+dz*.6;
+  if(!tapado(x,p.y+.5,z))return 0;
+  for(let a=.6;a<=2;a+=.1)if(!tapado(x,p.y+a,z))return a;
+  return 0;
+}
 // há parede ou piso neste ponto? (para a câmera não atravessar)
 function tapado(x,y,z){
   for(let i=Math.floor(x/S)-1;i<=Math.floor(x/S)+1;i++)for(let j=Math.floor(z/S)-1;j<=Math.floor(z/S)+1;j++)for(const q of cel(i,j)){
@@ -314,14 +330,14 @@ function mover(eixo,d){
     if(q.t||(q.rot?'x':'z')!==eixo)continue;
     const plano=(eixo==='x'?q.x:q.z)*S,ini=(o==='x'?q.x:q.z)*S,base=q.n*H,m=R+.08;
     let f=Math.max(0,Math.min(.999,(p[o]-ini)/S));if(q.rot)f=1-f;
-    const c=Math.floor(f*3),cheio=[0,1].some(r=>!(q.m>>(r*3+c)&1)&&p.y+1.7>base+r*H/2&&p.y+.5<base+(r+1)*H/2);
+    const c=Math.floor(f*3),cheio=[0,1].some(r=>!(q.m>>(r*3+c)&1)&&p.y+(agachado?1.1:1.7)>base+r*H/2&&p.y+.5<base+(r+1)*H/2);
     if(cheio&&p[o]>ini-R&&p[o]<ini+S+R&&Math.abs(p[eixo]-plano)<m)
       p[eixo]=plano+(antes<plano?-m:m);
   }
 }
-function pular(){buffer=.13}
+function pular(){if(agachado){agachado=false;desliza=0}buffer=.13}
 
-addEventListener('keydown',e=>{teclas[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)pular()}const n=+e.key;if(n>0&&n<8){fechar(ed&&ed.m);escolher(n-1)}if(e.code==='KeyE'&&!e.repeat)editar();if(e.code==='KeyR')ed?fechar(0):recarregar()});
+addEventListener('keydown',e=>{teclas[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)pular()}const n=+e.key;if(n>0&&n<8){fechar(ed&&ed.m);escolher(n-1)}if(e.code==='KeyE'&&!e.repeat)editar();if(e.code==='KeyC'&&!e.repeat)agachar();if(e.code==='KeyR')ed?fechar(0):recarregar()});
 addEventListener('keyup',e=>teclas[e.code]=0);
 addEventListener('blur',()=>{for(const k in teclas)teclas[k]=0;segurando=false});
 function escolher(i){tipo=i;$('#fogo').style.display=toque&&i>3?'block':'none';$('#recarga').style.display=toque&&(i===4||i===5)?'block':'none';boneco.usar(i);segurando=false;document.querySelectorAll('#barra button').forEach(b=>b.classList.toggle('on',+b.dataset.t===i))}
@@ -330,6 +346,7 @@ document.querySelectorAll('#barra button').forEach(b=>{
   b.onpointerdown=e=>{e.preventDefault();fechar(ed&&ed.m);escolher(+b.dataset.t);if(toque&&tipo<4){segurando=true;b.setPointerCapture(e.pointerId)}};
   b.onpointerup=b.onpointercancel=()=>segurando=false;
 });
+$('#agacha').onpointerdown=e=>{e.preventDefault();agachar()};
 $('#pulo').onpointerdown=e=>{e.preventDefault();pular()};
 
 const tela=ren.domElement,joyEl=$('#joy');let jid=null,oid=null,jx=0,jy=0,ox=0,oy=0;
@@ -380,12 +397,17 @@ function quadro(t){
   const dt=Math.min((t-ult)/1000,.05);ult=t;
   let fr=(teclas.KeyW?1:0)-(teclas.KeyS?1:0)-joy.y,la=(teclas.KeyD?1:0)-(teclas.KeyA?1:0)+joy.x;
   const forca=Math.hypot(fr,la),l=Math.max(1,forca),s=Math.sin(yaw),c=Math.cos(yaw);
-  const corre=fr>.7&&(teclas.ShiftLeft||teclas.ShiftRight||Math.hypot(joy.x,joy.y)>.97),v=(corre?10.5:7.5)/l;
-  const ka=1-Math.exp(-(noChao?(forca>.05?14:18):3.5)*dt);
+  const corre=!agachado&&fr>.7&&(teclas.ShiftLeft||teclas.ShiftRight||Math.hypot(joy.x,joy.y)>.97),v=(agachado?4:corre?10.5:7.5)/l;
+  desliza-=dt;
+  const ka=1-Math.exp(-(desliza>0?1.4:noChao?(forca>.05?14:18):3.5)*dt);
   vx+=((s*fr-c*la)*v-vx)*ka;vz+=((c*fr+s*la)*v-vz)*ka;
   let antes=p.x;mover('x',vx*dt);if(Math.abs(p.x-antes-vx*dt)>1e-6)vx=0;
   antes=p.z;mover('z',vz*dt);if(Math.abs(p.z-antes-vz*dt)>1e-6)vz=0;
-  coiote=noChao?.11:coiote-dt;buffer-=dt;
+  coiote=noChao?.11:coiote-dt;buffer-=dt;escalou-=dt;
+  if(!noChao&&fr>.3&&vy<4&&escalou<=0){
+    const a=beirada(s,c);
+    if(a){vy=Math.sqrt(46*(a+.45));vx=s*6;vz=c*6;escalou=.6}
+  }
   if(buffer>0&&coiote>0){vy=8.8;noChao=false;buffer=coiote=0}
   const noAr=!noChao,queda=vy;
   vy-=(vy<0?28:23)*dt;p.y+=vy*dt;
@@ -395,10 +417,11 @@ function quadro(t){
   if(segurando)tipo<4?construir():atirar();
   combate(dt);
   if(ed&&eid!==null&&document.pointerLockElement)marcar(L/2,A/2);
-  boneco.position.copy(p);boneco.rotation.y=yaw;boneco.andar(p.x,p.z,dt,p.y);sombra.position.set(p.x,solo(p.x,p.z,p.y)+.03,p.z);
+  boneco.position.copy(p);boneco.rotation.y=yaw;pose=desliza>0?2:agachado?1:0;boneco.andar(p.x,p.z,dt,p.y,pose);
+  olho+=((agachado?1.05:1.6)-olho)*(1-Math.exp(-12*dt));$('#agacha').classList.toggle('on',agachado);sombra.position.set(p.x,solo(p.x,p.z,p.y)+.03,p.z);
   const cp=Math.cos(pitch),sp=Math.sin(pitch);
   camY+=(p.y-camY)*(1-Math.exp(-18*dt));camY=Math.max(p.y-1.2,Math.min(p.y+1.2,camY));
-  const ox2=-s*cp*5-c*.9,oy2=.7-sp*5,oz2=-c*cp*5+s*.9,base=camY+1.6;
+  const ox2=-s*cp*5-c*.9,oy2=.7-sp*5,oz2=-c*cp*5+s*.9,base=camY+olho;
   let livre=1;for(let i=1;i<=24;i++)if(tapado(p.x+ox2*i/24,base+oy2*i/24,p.z+oz2*i/24)){livre=Math.max(.12,(i-1)/24);break}
   dist=livre<dist?livre:dist+(livre-dist)*(1-Math.exp(-6*dt));
   cam.position.set(p.x+ox2*dist,Math.max(.3,base+oy2*dist),p.z+oz2*dist);boneco.visible=dist>.25;
@@ -454,7 +477,7 @@ function combate(dt){
     const h=raio.intersectObjects(malhas)[0];
     if(h&&h.distance<d){risco(de,h.point);continue}
     risco(de,ate);vida-=8;Som.dano();
-    if(vida<=0){vida=100;fechar(0);p.set(2,0,2);vx=vy=vz=0;armas.forEach(w=>w.pente=w.max)}
+    if(vida<=0){vida=100;fechar(0);p.set(2,0,2);vx=vy=vz=0;agachado=false;desliza=0;armas.forEach(w=>w.pente=w.max)}
   }
   const w=armas[tipo-4];
   const txt=[vida,pontos,!w||tipo===6?'':recArma===w?'Recarregando':w.pente+' / '+w.max].join('|');

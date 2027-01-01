@@ -59,7 +59,9 @@ function criarRival(j){
 }
 function removerRival(i){const r=rivais.get(i);if(!r)return;cena.remove(r.m);alvos.splice(alvos.indexOf(r),1);rivais.delete(i)}
 function moverRival(r,m){
-  r.destino.set(m.x,m.y+.95,m.z);r.giro=m.yaw;
+  r.destino.set(m.x,m.y+.95,m.z);r.giro=m.yaw;r.pose=m.pose||0;
+  if(!r.alta){r.alta=r.m.geometry;r.baixa=new T.CylinderGeometry(.45,.45,1.2,10).translate(0,-.35,0)}
+  r.m.geometry=r.pose?r.baixa:r.alta;
   if(!r.visto){r.visto=true;r.m.position.copy(r.destino);r.m.rotation.y=m.yaw}
   r.m.visible=r.vivo;
 }
@@ -89,7 +91,7 @@ function checarFim(){
 }
 function servidor(de,m){
   const eu=S&&S.j.get(de);if(!m||!eu)return;
-  if(m.t==='pos'){if(eu.vivo&&[m.x,m.y,m.z,m.yaw].every(Number.isFinite)){eu.pos={x:m.x,y:m.y,z:m.z,yaw:m.yaw};todos({t:'pos',id:de,...eu.pos},de)}}
+  if(m.t==='pos'){if(eu.vivo&&[m.x,m.y,m.z,m.yaw].every(Number.isFinite)){eu.pos={x:m.x,y:m.y,z:m.z,yaw:m.yaw,pose:m.pose===1||m.pose===2?m.pose:0};todos({t:'pos',id:de,...eu.pos},de)}}
   else if(!eu.vivo)return;
   else if(m.t==='tiro'){if(m.de&&m.ate)todos({t:'tiro',de:m.de,ate:m.ate,doze:!!m.doze},de)}
   else if(m.t==='peca'){const q=m.q;if(q&&[0,1,2,3].includes(q.t)&&typeof q.k==='string'&&(S.pecas.size<MAX||S.pecas.has(q.k))){S.pecas.set(q.k,q);todos({t:'peca',q},de)}}
@@ -240,7 +242,7 @@ el('#treino').onclick=()=>{Carga.mostrar('Preparando treino...');Carga.esconder(
 
 setInterval(()=>{
   if(!pronto)return;
-  if(!morto)env({t:'pos',x:p.x,y:p.y,z:p.z,yaw});
+  if(!morto)env({t:'pos',x:p.x,y:p.y,z:p.z,yaw,pose});
   for(const r of rivais.values())if(r.hp<1e9){r.hp=1e9;env({t:'hit',alvo:r.id,arma:tipo})}
   if(morto)return;
   for(const q of pecas.values())if(enviado.get(q.k)!==sig(q)){enviado.set(q.k,sig(q));env({t:'peca',q})}
@@ -251,7 +253,7 @@ requestAnimationFrame(function suave(t){
   const dt=Math.min(.05,Math.max(.001,(t-antes)/1000)),k=1-Math.pow(.7,dt*60);antes=t;
   for(const r of rivais.values()){
     const dif=r.giro-r.m.rotation.y;r.m.position.lerp(r.destino,k);r.m.rotation.y+=Math.atan2(Math.sin(dif),Math.cos(dif))*k;
-    r.corpo.andar(r.m.position.x,r.m.position.z,dt,r.m.position.y);
+    r.corpo.andar(r.m.position.x,r.m.position.z,dt,r.m.position.y,r.pose);
   }
   if(morto){const r=[...rivais.values()].find(r=>r.m.visible);if(r){p.set(r.m.position.x,r.m.position.y-.95,r.m.position.z);vx=vy=vz=0}}
   requestAnimationFrame(suave);

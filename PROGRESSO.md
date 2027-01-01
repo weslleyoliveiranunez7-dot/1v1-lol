@@ -35,4 +35,10 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 - Pulo com tolerância (antes de pousar e logo após a beirada)
 - Câmera suaviza a altura, não atravessa peças e abre ao correr
 - Animação de corrida, pulo, queda e respiração (rivais também)
-- Falta: testar no aparelho; depois deslizar, agachar, escalar beirada
+- Falta: testar no aparelho
+
+## Atualização: agachar, deslizar, escalar
+- Botão ⤓ ou tecla C: agacha; correndo, desliza
+- Escalar parede: pular e continuar indo para a frente
+- Rivais mostram a pose e a área de acerto diminui
+- Falta: testar no aparelho e em partida com 2+ jogadores
