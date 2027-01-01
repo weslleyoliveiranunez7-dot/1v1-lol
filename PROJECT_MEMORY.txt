@@ -1,0 +1,103 @@
+PROJECT_MEMORY - memória permanente. Não apagar histórico.
+Última atualização: 01/01/2027
+
+NOME E OBJETIVO
+Nome atual: Battlegrounds (repositório 1v1-lol). Nome final: pendente.
+Objetivo: survival multiplayer inspirado em Rust, 20 jogadores por servidor,
+servidores brasileiros BR-001 a BR-004, um mundo por servidor, wipe a cada 7 dias.
+
+VISÃO GERAL
+Explorar, coletar, sobreviver, fabricar, construir e proteger bases, formar grupos,
+PvP, animais/NPCs, loot, regiões perigosas e eventos. PC e celular.
+
+TECNOLOGIAS ATUAIS (verificadas no código)
+JavaScript puro; Three.js r128 (CDN); PeerJS 1.5.4 (P2P); Supabase JS 2.45.4
+(loja opcional); Web Audio; mo.ts -> mo.js. Sem build, package.json ou testes.
+
+TECNOLOGIAS ALVO
+Cliente: TypeScript + Vite + Three.js, GitHub Pages.
+Servidor: Node.js + TypeScript + Colyseus (WebSocket), autoritativo, hospedagem
+externa em São Paulo (provedor a definir).
+Banco: PostgreSQL (proposta: o do Supabase). Redis só se necessário.
+Versões: fixar na etapa 1, conferindo as estáveis do momento.
+
+ARQUITETURA E PASTAS
+Atual: tudo na raiz (index.html + módulos .js com variáveis globais), img/.
+Proposta (ainda NÃO criada): client/, server/, shared/, docs/.
+Detalhes e as 10 informações de cada etapa: AUDITORIA_E_PLANO.md.
+
+SISTEMAS IMPLEMENTADOS (no jogo antigo; não executados na auditoria)
+Movimento FPS (correr, agachar, deslizar, escalar, pulo duplo, esquiva, trampolim);
+construção em grade e edição; armas, hitbox e dano de queda; bots; lobby e salas
+P2P até 8 com troca de dono; times, rodadas e replay; HUD editável; arsenal;
+lojas local e Supabase; sons.
+
+SISTEMAS PENDENTES
+Todo o backend, mundo com chunks/biomas, sobrevivência, inventário, coleta,
+crafting, baús, NPCs, loot, grupos, eventos, wipe, administração, testes.
+
+DECISÕES TÉCNICAS (propostas, aguardando aprovação)
+- Migração incremental; jogo antigo fica na raiz até haver paridade.
+- 1ª pessoa apenas.
+- Loja fora do escopo até o survival funcionar.
+- Dados separados por (mundo, ciclo, conta).
+- Redis não entra no início.
+
+REGRAS OBRIGATÓRIAS
+- Não avançar de etapa sem autorização do dono.
+- Servidor valida toda ação importante; não confiar no cliente.
+- Nenhum segredo no frontend (somente chave pública/publishable).
+- Sem código fictício, botões sem função ou testes inventados.
+- Não apagar sem verificar dependências e ter aprovação.
+- Nunca fazer wipe destrutivo real em testes.
+- Não gerar ZIP sem pedido.
+
+ESTADO
+Etapa atual: 0 - auditoria e planejamento.
+Última concluída: 0 (aguardando aprovação do plano).
+Próxima: 1 - Fundação.
+
+ETAPAS
+0 Auditoria            1 Fundação             2 Núcleo do cliente
+3 Servidor autoritativo 4 Central de servidores 5 Contas e persistência
+6 Mapa e chunks        7 Sobrevivência        8 Inventário
+9 Coleta              10 Crafting            11 Construção
+12 Armazenamento      13 Combate/PvP         14 Animais e NPCs
+15 Loot               16 Grupos              17 Eventos
+18 Wipe               19 Admin e segurança   20 Produção
+
+PROBLEMAS CONHECIDOS
+- Globais e funções reescritas entre arquivos; ordem dos scripts importa.
+- Braços 1ª pessoa feitos 3 vezes (combate.js, modelos.js, mo.js).
+- opcoes.js não é carregado.
+- P2P confia no cliente/dono (teleporte, acerto falso, apagar peças).
+- Loja permite farm de moedas (ganhar() pelo console; contas anônimas novas).
+- Chão plano; limite global de 600 peças.
+- PROGRESSO.md registra testes pendentes em aparelhos reais.
+- Sem arquivo de licença; nomes "1v1-lol" e "BOPE" têm risco de marca.
+
+DEPENDÊNCIAS
+Atuais: as CDNs acima e um projeto Supabase (configurado em config.js; o estado
+do banco não foi verificado).
+Futuras: Node LTS, Colyseus, Vite, TypeScript, PostgreSQL, hospedagem.
+
+COMANDOS
+Instalação (jogo atual): nenhuma.
+Execução: python3 -m http.server 8080   -> http://localhost:8080
+Testes: não há suíte. Sintaxe: for f in *.js; do node --check "$f"; done
+TypeScript antigo: tsc mo.ts --target es2019
+Segurança antes da etapa 1: git tag legado-v1 && git switch -c survival
+
+HOSPEDAGEM
+Cliente: GitHub Pages. Backend: ainda não configurado (Pages não roda Node).
+Loja: ver COMO-LIGAR-A-LOJA.md e supabase.sql.
+
+INSTRUÇÕES PARA FUTURAS IAs
+1. Leia este arquivo, AUDITORIA_E_PLANO.md, PROGRESSO.md e o código envolvido.
+2. Documentação não prova que algo existe: confira o código.
+3. Faça só a etapa autorizada, teste, informe o que não testou e atualize aqui.
+4. Responda ao dono em português.
+
+HISTÓRICO
+01/01/2027 - Auditoria do ZIP. node --check OK nos 16 .js; mo.ts compilado
+equivale a mo.js. Jogo não executado. Nenhum original alterado.
