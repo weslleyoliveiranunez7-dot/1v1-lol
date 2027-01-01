@@ -15,7 +15,7 @@ let estado = novoEstado(), outros: Jogadores = {}, situacao = 'sozinho';
 const bonecos = new Map<string, THREE.Mesh>();
 const forma = new THREE.CapsuleGeometry(.4, 1);
 const cor = new THREE.MeshLambertMaterial({ color: 0xd9534f });
-let rede: Awaited<ReturnType<typeof conectar>> = null;
+let rede: Awaited<ReturnType<typeof conectar>> | null = null;
 // ?servidor=https://endereço — sem isso, joga sozinho
 const url = new URLSearchParams(location.search).get('servidor');
 if (url) mostrarServidores(url, async (s, nome) => {
