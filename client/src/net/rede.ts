@@ -1,11 +1,14 @@
 import { Client } from '@colyseus/sdk';
 import { passo, PASSO, type Entrada, type Estado, type Jogadores } from '@bg/shared';
 
-// ?servidor=https://endereço — sem isso, joga sozinho
-export async function conectar(aoCorrigir: (e: Estado) => void, aoVer: (outros: Jogadores) => void) {
-  const url = new URLSearchParams(location.search).get('servidor');
-  if (!url) return null;
-  const sala = await new Client(url).joinOrCreate('mundo');
+export async function conectar(
+  url: string, idSala: string, nome: string,
+  aoCorrigir: (e: Estado) => void, aoVer: (outros: Jogadores) => void, aoSituar: (texto: string) => void,
+) {
+  const sala = await new Client(url).joinById(idSala, { nome });
+  sala.onDrop(() => aoSituar('reconectando…'));
+  sala.onReconnect(() => aoSituar('online'));
+  sala.onLeave(() => aoSituar('desconectado (recarregue)'));
   let pendentes: Entrada[] = [];
   sala.onMessage('foto', (foto: Jogadores) => {
     const { [sala.sessionId]: eu, ...outros } = foto;
