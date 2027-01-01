@@ -42,3 +42,12 @@ Envie index.html, rede.js, som.js, opcoes.js e este arquivo.
 - Escalar parede: pular e continuar indo para a frente
 - Rivais mostram a pose e a área de acerto diminui
 - Falta: testar no aparelho e em partida com 2+ jogadores
+
+## Atualização: trampolim
+- Item "Pulo" na barra (tecla 8): piso que lança cerca de dois andares
+- Falta testar no aparelho e online
+
+## Atualização: animação do corpo
+- Braços balançam; coice no tiro, golpe da picareta, recarga e troca de arma
+- Armas fora de uso ficam nas costas (rivais também veem)
+- Falta conferir posições das armas no aparelho
