@@ -14,13 +14,23 @@ try {
   const b = await novo().joinById(lista[0].sala);
   let foto = {};
   a.onMessage('foto', () => {});
-  b.onMessage('foto', f => { foto = f; });
+  let inicio;
+  b.onMessage('foto', f => { foto = f; inicio ??= f[a.sessionId]?.e.z; });
+  await esperar(200);
   for (let seq = 1; seq <= 60; seq++) {
     a.send('entrada', { seq, frente: 1, lado: 0, yaw: 0 });
     await esperar(16);
   }
   await esperar(500);
-  assert.ok(foto[a.sessionId].e.z > 3, 'o outro cliente não viu o movimento');
+  assert.ok(foto[a.sessionId].e.z - inicio > 3, 'o outro cliente não viu o movimento');
+  assert.equal(foto[b.sessionId].s.vida, 100);
+  assert.equal(foto[a.sessionId].s, undefined, 'status de outro jogador vazou');
+  let inv;
+  a.onMessage('inv', i => { inv = i; });
+  a.send('usar', { n: 1, slot: 1 });
+  a.send('usar', { n: 1, slot: 1 });
+  await esperar(300);
+  assert.equal(inv[1].qtd, 3, 'pacote repetido consumiu duas vezes');
   console.log('OK: 2 clientes no mesmo mundo');
   const resto = [];
   for (let i = 0; i < 18; i++) resto.push(await novo().joinById(lista[0].sala));
