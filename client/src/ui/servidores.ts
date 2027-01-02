@@ -1,4 +1,4 @@
-export type Servidor = { id: string; sala: string | null; jogadores: number; max: number };
+export type Servidor = { id: string; ciclo: number; sala: string | null; jogadores: number; max: number };
 
 export function mostrarServidores(url: string, entrar: (s: Servidor, nome: string) => Promise<void>) {
   const painel = document.createElement('div');
