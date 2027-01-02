@@ -1,4 +1,4 @@
-export type Linha = { mundo: string; ciclo: number; conta: string; nome: string; x: number; y: number; z: number; atualizado?: string };
+export type Linha = { mundo: string; ciclo: number; conta: string; nome: string; x: number; y: number; z: number; vida?: number; fome?: number; sede?: number; inventario?: unknown; atualizado?: string };
 
 // Sem as variáveis, o servidor roda sem salvar (testes)
 export function criarBanco(url = process.env.SUPABASE_URL, chave = process.env.SUPABASE_SECRET_KEY) {
