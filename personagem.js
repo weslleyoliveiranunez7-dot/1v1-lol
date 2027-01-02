@@ -126,9 +126,7 @@ function melhorar(g){
 const antes=criarBoneco;criarBoneco=()=>melhorar(antes());
 melhorar(boneco);
 
-// bots do treino passam a usar o personagem (o cilindro fica só como área de acerto)
 const vermelho=new T.MeshLambertMaterial({color:'#e8334f'});
-for(const a of alvos){const c=criarBoneco();c.traverse(o=>{if(o.material===matAzul)o.material=vermelho});c.position.y=-.95;a.m.material.visible=false;a.m.add(c);a.corpoBot=c}
 
 // ---------- ragdoll (Verlet) ----------
 const P=[[0,1.75,0],[0,1.45,0],[0,.88,0],[.3,1.4,0],[-.3,1.4,0],[.45,1.12,0],[-.45,1.12,0],[.4,.85,.1],[-.4,.85,.1],[.13,.8,0],[-.13,.8,0],[.14,.43,.03],[-.14,.43,.03],[.15,.07,0],[-.15,.07,0]];

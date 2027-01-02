@@ -1,5 +1,5 @@
 PROJECT_MEMORY - memória permanente. Não apagar histórico.
-Última atualização: 01/01/2027
+Última atualização: 01/01/2027 (etapa 9)
 
 NOME E OBJETIVO
 Nome atual: Battlegrounds (repositório 1v1-lol). Nome final: pendente.
@@ -53,19 +53,41 @@ REGRAS OBRIGATÓRIAS
 - Não gerar ZIP sem pedido.
 
 ESTADO
-Etapas 1-4: funcionando (confirmado pelo dono).
-Etapa atual: 5 - Contas e persistência (escrita; falta validar).
-Próxima: 6 - Mapa e chunks (só com autorização).
+Etapas 1-5: concluídas (confirmado pelo dono).
+Etapas 6 a 8: escritas; o dono avançou sem relatar o resultado dos testes reais.
+Etapa atual: 9 - Coleta (escrita; falta validar no aparelho e no servidor real).
+Próxima: 10 - Crafting (só com autorização).
+
+FEITO NA ETAPA 9
+- shared/src/coleta.ts: árvore (madeira 5x8), rocha (pedra 4x8), metal
+  (minério 3x6); alcance 3 m, à frente, 1 golpe a cada 0,6 s; volta em 5-7 min.
+- server/src/systems/gathering.ts: entrega única, mochila cheia não gasta o nó.
+  Estado dos nós só em memória (reiniciar o servidor traz tudo de volta).
+- Única ferramenta: pedra de mão na barra rápida (não pode ser descartada).
+  Ferramentas melhores dependem da etapa 10.
+- Cliente: botão "Bater" (segurar repete; PC: botão esquerdo), nós esgotados
+  somem para todos. Sem animação ou som de golpe.
+- Sem migração nova no banco.
 
 FEITO NA ETAPA 5
 Conta anônima Supabase, token verificado no servidor, progresso (posição) por
-(mundo, ciclo, conta), autosave 30 s e ao sair, server/migrations/001_progresso.sql,
-server/scripts/backup.ts (salva e restaura). Segredos só em variáveis de ambiente:
-SUPABASE_URL, SUPABASE_SECRET_KEY; opcional CICLO.
-
-FALTA
-Rodar a migração; testar reinício e restauração de backup com o banco real.
+(mundo, ciclo, conta), autosave 30 s e ao sair, server/migration/001_progresso.sql
+(a pasta se chama "migration"), server/scripts/backup.ts. Segredos só em variáveis
+de ambiente: SUPABASE_URL, SUPABASE_SECRET_KEY; opcional CICLO.
 Conta presa ao navegador (sem login recuperável).
+
+FEITO NA ETAPA 6
+- shared/src/worldgen.ts: ilha 2048x2048 m por semente (servidor + ciclo); biomas
+  mar, praia, planície, floresta, montanha, neve; rios, lagos, 6 pontos de
+  interesse, 3 áreas perigosas (só aviso e cor por enquanto), árvores e rochas.
+- Movimento com relevo, encosta íngreme e água (anda/flutua, sem afogar).
+- client/src/world/terreno.ts: chunks de 64 m, raio 3, 1 novo por quadro.
+- server/src/world: ciclo.ts e vizinhos.ts (só envia jogadores até 220 m).
+- Correção: duas entradas simultâneas da mesma conta.
+- Jogo antigo: bots removidos (index.html, rust.html, rede.js, personagem.js).
+  "Treino" agora é exploração solo.
+- Limites conhecidos: árvores/rochas/marcos sem colisão; sem nado real; o
+  cliente novo não foi compilado nem executado pela IA (sem three/colyseus).
 
 ETAPAS
 0 Auditoria            1 Fundação             2 Núcleo do cliente
@@ -82,7 +104,7 @@ PROBLEMAS CONHECIDOS
 - opcoes.js não é carregado.
 - P2P confia no cliente/dono (teleporte, acerto falso, apagar peças).
 - Loja permite farm de moedas (ganhar() pelo console; contas anônimas novas).
-- Chão plano; limite global de 600 peças.
+- Jogo antigo: chão plano; limite global de 600 peças.
 - PROGRESSO.md registra testes pendentes em aparelhos reais.
 - Sem arquivo de licença; nomes "1v1-lol" e "BOPE" têm risco de marca.
 
@@ -116,3 +138,13 @@ equivale a mo.js. Jogo não executado. Nenhum original alterado.
 01/01/2027 - Etapa 3 escrita. Testes locais de lógica; Colyseus real não executado.
 01/01/2027 - Etapa 4 escrita. Testes locais de lógica; Colyseus real não executado pela IA.
 01/01/2027 - Etapa 5 escrita. Banco testado só com fetch simulado.
+01/01/2027 - Etapa 6 escrita. 15 testes locais OK; cliente (Vite) e teste de rede não executados.
+01/01/2027 - Etapa 7 escrita. 21 testes locais OK; cliente (Vite) e teste de rede não executados.
+01/01/2027 - Etapa 8 escrita. 25 testes locais OK; cliente (Vite) e teste de rede não executados.
+01/01/2027 - Etapa 9 escrita. 28 testes locais OK; cliente (Vite) e teste de rede não executados.
+
+PEDIDO DO DONO APÓS A ETAPA 9 (jogo em index.html)
+- Itens: Pedra, Rifle, Escopeta. Sem butterfly, picareta e Sniper.
+- Menu novo: Área de teste, salas temporárias (nada salvo na nuvem), editores de armas e controles.
+- Servidores BR-001 a 004 saíram do menu. Construção continua exigindo madeira.
+- Não testado em navegador pela IA.

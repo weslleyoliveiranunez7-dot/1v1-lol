@@ -60,7 +60,7 @@ body:not(.toque) #pulo,body:not(.toque) #agacha{display:none}
 <div id="tudo"><div id="carga" role="status"><img class="logo" src="img/logo.webp" alt="Battlegrounds"><div class="barra"><i></i></div><b id="ctxt">Carregando...</b><div id="dica"></div></div><div id="info"><div id="fps"></div><div id="ajuda"></div></div>
 <div id="mira"></div>
 <div id="joy"><i></i></div>
-<div id="barra"><button data-t="6">🦋<small>Butterfly</small></button><button data-t="4">🔫<small>Rifle</small></button><button data-t="5">💥<small>Escopeta</small></button><button data-t="8">🎯<small>Sniper</small></button><button data-t="7">🔼<small>Pulo</small></button><button data-t="0">🧱<small>Parede</small></button><button data-t="1">▬<small>Piso</small></button><button data-t="2">◢<small>Rampa</small></button><button data-t="3">▲<small>Cone</small></button></div>
+<div id="barra"><button data-t="6">🪨<small>Pedra</small></button><button data-t="4">🔫<small>Rifle</small></button><button data-t="5">💥<small>Escopeta</small></button><button data-t="8">🎯<small>Sniper</small></button><button data-t="7">🔼<small>Pulo</small></button><button data-t="0">🧱<small>Parede</small></button><button data-t="1">▬<small>Piso</small></button><button data-t="2">◢<small>Rampa</small></button><button data-t="3">▲<small>Cone</small></button></div>
 <canvas id="mapa" width="90" height="90"></canvas>
 <div id="status"><span>✚</span><b id="vnum">100</b><div class="t"><i id="vbar"></i></div></div>
 <div id="abates">💀 <b id="nkill">0</b></div><div id="municao"></div>
@@ -588,9 +588,7 @@ function quadro(t){
 const armas=[{dano:30,espera:.15,max:30,pente:30,carga:2,alcance:120},{dano:96,espera:.8,max:5,pente:5,carga:2.5,alcance:20},{dano:50,espera:.4,max:Infinity,pente:Infinity,carga:0,alcance:5},,{dano:80,espera:1.3,max:5,pente:5,carga:3,alcance:200}];
 const emPrimeira=()=>!window.assistindo&&(primeira||!!(window.Extra&&Extra.forcaPrimeira()));
 let hudTxt='',quadros=0,vida=100,pontos=0,cadencia=0,recarga=0,recArma=null,flash=0;
-const alvos=[[2,30],[-14,26],[18,34]].map(([x,z])=>{const m=new T.Mesh(new T.CylinderGeometry(.5,.5,1.9,10),new T.MeshLambertMaterial({color:'#e8334f'}));m.position.set(x,.95,z);cena.add(m);
-  const visor=new T.Mesh(new T.CylinderGeometry(.53,.53,.2,10),new T.MeshBasicMaterial({color:'#ffe28a'}));visor.position.y=.55;m.add(visor);
-  const sb=new T.Mesh(geoSombra,matSombra);sb.position.y=-.92;m.add(sb);return{m,hp:100,volta:0,tiro:2+Math.random()*2}});
+const alvos=[]; // só rivais reais entram aqui (os bots foram removidos)
 const rastro=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:'#fff6b0'}));rastro.frustumCulled=false;rastro.visible=false;cena.add(rastro);
 function risco(de,ate){rastro.geometry.setFromPoints([de,ate]);rastro.visible=true;flash=.06}
 function recarregar(){const w=armas[tipo-4];if(w&&w.pente<w.max&&!recArma){recArma=w;recarga=w.carga}}
@@ -644,19 +642,6 @@ let sofrerQueda=d=>{vida-=d;Som.dano();if(vida<=0)renascer()};
 function combate(dt){
   cadencia-=dt;flash-=dt;if(flash<=0)rastro.visible=false;
   if(recArma&&(recarga-=dt)<=0){recArma.pente=recArma.max;recArma=null}
-  for(const a of alvos){
-    if(!a.m.visible){if((a.volta-=dt)<=0){a.m.visible=true;a.hp=100;a.tiro=2}continue}
-    if((window.Turnos&&Turnos.preso())||(a.tiro-=dt)>0)continue;
-    a.tiro=1.5+Math.random();
-    const de=a.m.position.clone(),ate=p.clone();ate.y+=1.1;
-    const d=de.distanceTo(ate);if(d>50)continue;
-    Som.tiro(false,.5*(1-d/60));
-    raio.set(de,ate.clone().sub(de).normalize());
-    const h=raio.intersectObjects(malhas)[0];
-    if(h&&h.distance<d){risco(de,h.point);continue}
-    risco(de,ate);vida-=8;Som.dano();
-    if(vida<=0)renascer();
-  }
   const w=armas[tipo-4];
   const txt=[vida,pontos,!w||tipo===6?'':recArma===w?'Recarregando':w.pente+' / '+w.max].join('|');
   if(txt!==hudTxt){hudTxt=txt;const [v,k,m]=txt.split('|');$('#vnum').textContent=v;$('#vbar').style.width=Math.max(0,v)+'%';$('#nkill').textContent=k;$('#municao').textContent=m}
@@ -1234,9 +1219,7 @@ function melhorar(g){
 const antes=criarBoneco;criarBoneco=()=>melhorar(antes());
 melhorar(boneco);
 
-// bots do treino passam a usar o personagem (o cilindro fica só como área de acerto)
 const vermelho=new T.MeshLambertMaterial({color:'#e8334f'});
-for(const a of alvos){const c=criarBoneco();c.traverse(o=>{if(o.material===matAzul)o.material=vermelho});c.position.y=-.95;a.m.material.visible=false;a.m.add(c);a.corpoBot=c}
 
 // ---------- ragdoll (Verlet) ----------
 const P=[[0,1.75,0],[0,1.45,0],[0,.88,0],[.3,1.4,0],[-.3,1.4,0],[.45,1.12,0],[-.45,1.12,0],[.4,.85,.1],[-.4,.85,.1],[.13,.8,0],[-.13,.8,0],[.14,.43,.03],[-.14,.43,.03],[.15,.07,0],[-.15,.07,0]];
@@ -1479,7 +1462,7 @@ window.Personagem={ragdoll,corpos};
 <script>/* turnos.js */
 // Turnos: abertura de cada rodada (contagem) e replay cinematográfico do abate
 const Turnos=(()=>{
-  const ARMA={4:'Rifle',5:'Escopeta',6:'Picareta',8:'Sniper'};
+  const ARMA={4:'Rifle',5:'Escopeta',6:'Pedra',8:'Sniper'};
   const CORES=['#6f9ee8','#e8334f','#4fc27a','#f2b134','#b06ae0','#38c6c6','#ff8a50','#e86fb0'];
   const css=document.createElement('style');
   css.textContent=`
@@ -1712,11 +1695,8 @@ const ARMAS={4:{dano:30,espera:120,alc:125},5:{dano:96,espera:700,alc:23},6:{dan
 const url=new URL(location.href);
 let peer=null,conn=null,host=false,pronto=false,id=0,sala='',morto=false,S=null,geracao=0,busca=null;
 const peles=new Map(),COR=/^#[0-9a-f]{6}$/i;let reserva=new Map(),ultimo=0,trocando=false;
-const rivais=new Map(),enviado=new Map(),bots=alvos.slice();
+const rivais=new Map(),enviado=new Map();
 
-// ---------- bots só no treino ----------
-const botsLigados=v=>bots.forEach(a=>{a.m.visible=false;a.volta=v?0:Infinity;a.hp=100});
-botsLigados(false);
 
 // ---------- interface ----------
 const css=document.createElement('style');
@@ -2041,7 +2021,7 @@ function voltar(texto){trocando=false;reserva.clear();zerar();delete document.bo
 function dentro(chave){
   Carga.esconder(500);sala=chave;pronto=true;document.activeElement&&document.activeElement.blur();
   url.searchParams.set('sala',chave);history.replaceState(null,'',url);
-  convite.style.display=sair.style.display='grid';botsLigados(false);
+  convite.style.display=sair.style.display='grid';
 }
 function carregarMundo(chave){
   const sala0=S,local='sobrev-mundo-'+chave;let pronto2=false,ultimo2='';
@@ -2066,7 +2046,6 @@ function criar(publica,n=0){
     if(g!==geracao||pronto)return;
     host=true;S={j:new Map([[0,{id:0,nome,vida:100,ult:0,pos:null,vitorias:0,abates:0,vivo:true}]]),pecas:new Map(),fase:'jogando'};
     dentro(chave);id=0;estado();mandarPeles();lobby.style.display='none';
-    if(publica)carregarMundo(chave);
   });
   servir(eu);
   eu.on('disconnected',()=>setTimeout(()=>{if(g===geracao&&!eu.destroyed)eu.reconnect()},2000));
@@ -2124,7 +2103,7 @@ el('#criarPub').onclick=()=>criar(true);
 el('#criarPriv').onclick=()=>sala?convite.onclick():criar(false);
 el('#entrarCod').onclick=()=>{const c=el('#codigo').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');c?entrar(c):msg('Digite o código')};
 el('#atualizar').onclick=procurar;
-el('#jogar').onclick=()=>{if(sala){if(host)novaRodada();return}Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='grid';botsLigados(true)};
+el('#jogar').onclick=()=>{if(sala){if(host)novaRodada();return}Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='grid';};
 
 setInterval(()=>{
   if(!pronto)return;
@@ -2471,7 +2450,7 @@ document.getElementById('jogar').addEventListener('click',()=>{const a=document.
 <script>/* arsenal.js */
 // Arsenal: editor de armas, inventário de adesivos (JPG/PNG) e presets
 (()=>{
-  const NOMES={4:'Rifle',5:'Escopeta',6:'Picareta',8:'Sniper'},CHAVE='battlegrounds-arsenal';
+  const NOMES={4:'Rifle',5:'Escopeta',},CHAVE='battlegrounds-arsenal';
   let D={armas:{},imagens:[],presets:[]},arma=4,sel=0,aviso='';
   try{D={...D,...JSON.parse(localStorage.getItem(CHAVE))}}catch(_){}
   const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(_){aviso='Memória cheia: apague imagens para salvar.'}};
@@ -2593,7 +2572,7 @@ document.getElementById('jogar').addEventListener('click',()=>{const a=document.
 <script>/* loja.js */
 // Loja da sala: vender e comprar armas personalizadas com moedas do jogo
 (()=>{
-  const NOMES={4:'Rifle',5:'Escopeta',6:'Picareta',8:'Sniper'},CHAVE='battlegrounds-loja';
+  const NOMES={4:'Rifle',5:'Escopeta',},CHAVE='battlegrounds-loja';
   let D={moedas:100,vendas:{},comprados:[]},aviso='',pedido=0;
   try{D={...D,...JSON.parse(localStorage.getItem(CHAVE))}}catch(_){}
   const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(D))}catch(_){aviso='Memória cheia.'}};
@@ -2722,7 +2701,7 @@ window.SUPABASE={url:'https://zduzqxwpazucfophnype.supabase.co',chave:'sb_publis
 <script>/* rust.js */
 // Modo Rust, etapas 1 e 2: nasce pelado com uma pedra; coleta, construção e caixas. Carregar por último.
 (()=>{
-const tem=new Set([6,0,1,2,3]),PELE='#e9ac84';
+const tem=new Set([6,4,5,0,1,2,3]),PELE='#e9ac84';
 
 // corpo sem roupa
 // (as roupas ficam escondidas dentro de personagem.js: procura pela cor na cena)
@@ -2762,7 +2741,7 @@ const CUSTO=10;let madeira=0,rocha=0,graveto=0,flechas=0;const ferr=new Set();
 const bolsa=document.createElement('div');
 bolsa.style.cssText='position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);color:#fff;background:#0007;padding:4px 10px;border-radius:8px;pointer-events:none;white-space:nowrap';
 tudo.append(bolsa);
-const mostrar=()=>bolsa.textContent=`🪵 ${madeira}   🪨 ${rocha}   🥢 ${graveto}`+(tem.has(7)?`   🏹 ${flechas}`:'')+(ferr.has('machado')?'   🪓':'')+(ferr.has('picareta')?'   ⛏️':'');mostrar();
+const mostrar=()=>bolsa.textContent=`🪵 ${madeira}   🪨 ${rocha}   🥢 ${graveto}`+(tem.has(7)?`   🏹 ${flechas}`:'')+(ferr.has('machado')?'   🪓':'');mostrar();
 const construir0=construir;
 construir=()=>{
   if(ed)return;
@@ -2788,7 +2767,7 @@ function no(madeiraSim,x,z){
 function coletar(c){
   if(c.comida){fome=Math.min(100,fome+15);sede=Math.min(100,sede+5);estado();dizer('Comeu frutas');
     if(++c.golpes>=3){c.m.visible=false;setTimeout(()=>{c.golpes=0;c.m.visible=true},45000)}return}
-  const q=c.arvore?(ferr.has('machado')?16:8):(ferr.has('picareta')?10:5);
+  const q=c.arvore?(ferr.has('machado')?16:8):8;
   if(c.arvore){madeira+=q;dizer('+'+q+' madeira')}else{rocha+=q;dizer('+'+q+' pedra')}
   mostrar();
   if(++c.golpes>=8){c.m.visible=false;setTimeout(()=>{c.golpes=0;c.m.visible=true},60000)}
@@ -2801,7 +2780,7 @@ const caixas=[[8,8],[-10,6],[14,-12],[-16,-14],[24,6],[-6,-26],[4,22],[-28,18],[
 const NOMES={4:'Rifle',5:'Escopeta',8:'Sniper'};
 function abrir(c){
   c.m.visible=false;setTimeout(()=>{c.golpes=0;c.m.visible=true},30000);
-  const faltam=[4,5,8].filter(t=>!tem.has(t));
+  const faltam=[4,5].filter(t=>!tem.has(t));
   if(!faltam.length){armas.forEach(w=>w.pente=w.max);return dizer('Munição reposta')}
   const t=faltam[Math.random()*faltam.length|0];tem.add(t);armas[t-4].pente=armas[t-4].max;barra();dizer('Você achou: '+NOMES[t]);
 }
@@ -2824,7 +2803,6 @@ const MAT={M:['🪵',10],P:['🪨',5],G:['🥢',1]};
 const RECEITAS=[
   {nome:'4 gravetos',forma:['M','M'],fazer:()=>graveto+=4},
   {nome:'Machado',id:'machado',forma:['PP','PG',' G']},
-  {nome:'Picareta',id:'picareta',forma:['PPP',' G ',' G ']},
   {nome:'Arco',id:'arco',forma:[' GM','G M',' GM']},
   {nome:'8 flechas',forma:['P','G'],fazer:()=>flechas+=8}
 ];
@@ -2862,7 +2840,7 @@ function desenhar(){
     r.id?ferr.add(r.id):r.fazer();
     if(r.id==='arco'){tem.add(7);barra();icone()}Som.construir();mostrar();desenhar()});
   const dica=document.createElement('small');
-  dica.innerHTML='Gravetos: 🪵 em cima de 🪵<br>Machado: 🪨🪨 / 🪨🥢 / ▫🥢<br>Picareta: 🪨🪨🪨 / ▫🥢▫ / ▫🥢▫<br>Arco: ▫🥢🪵 / 🥢▫🪵 / ▫🥢🪵<br>Flechas: 🪨 em cima de 🥢';painelC.append(dica);
+  dica.innerHTML='Gravetos: 🪵 em cima de 🪵<br>Machado: 🪨🪨 / 🪨🥢 / ▫🥢<br>Arco: ▫🥢🪵 / 🥢▫🪵 / ▫🥢🪵<br>Flechas: 🪨 em cima de 🥢';painelC.append(dica);
   botao(painelC,'Fechar',alternar);
 }
 function alternar(){
@@ -2945,122 +2923,66 @@ setInterval(()=>{
 },1000);
 estado();
 
-// menu de servidores (o lobby antigo fica escondido e só cuida da conexão)
+// menu principal (o lobby antigo fica escondido e cuida da conexão)
 (()=>{
 const lobbyV=document.getElementById('lobby');if(!lobbyV)return;
 if(typeof Carga!=='undefined')Carga.mostrar=Carga.esconder=()=>{};
 const q=s=>lobbyV.querySelector(s);
+// quem entra na sala também não vê faca: só a pedra
+const criar0=criarBoneco;
+criarBoneco=(...a)=>{const b=criar0(...a),m=b.armas&&b.armas[6];if(m){m.children.forEach(c=>c.visible=false);pedra(m,0)}tirarRoupa(b);return b};
+document.querySelectorAll('#slot6,#tudo [data-t="6"]').forEach(b=>{b.innerHTML='🪨<small>Pedra</small>';b.setAttribute('aria-label','Pedra')});
 const est=document.createElement('style');
-est.textContent=`#carga,#lobby{display:none!important}
-#menu{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:#1e1e1a;color:#d8d3c8;font:13px 'Arial Narrow',Arial,sans-serif}
-#menu button,#menu input{position:static;width:auto;height:auto;min-width:0;margin:0;transform:none;font:inherit;color:inherit;border:0;border-radius:2px;background:#ffffff12;padding:8px 10px;box-shadow:none;text-shadow:none}
-#menu input{user-select:text;-webkit-user-select:text;width:100%;box-sizing:border-box}
-#menu header{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#151512}
-#menu header b{background:#cd412b;color:#fff;padding:5px 10px;font-size:17px;letter-spacing:1px}
-#menu header span{flex:1;text-align:center;font-weight:700;border-bottom:3px solid #cd412b;max-width:70px;margin:0 auto}
-#menu header input{width:130px}
-#menu main{flex:1;display:flex;min-height:0}
-#menu nav{display:flex;flex-direction:column;gap:2px;padding:8px 0;width:106px;background:#1a1a17}
-#menu nav button{background:none;border-left:4px solid #0000;text-align:left;font-weight:700;padding:12px 8px}
-#menu nav button.on{border-left-color:#cd412b;background:#ffffff14}
-#menu aside{width:150px;padding:10px;display:flex;flex-direction:column;gap:8px;background:#262621}
-#menu section{flex:1;display:flex;flex-direction:column;min-width:0;padding:8px 10px}
-#menu h3{margin:0 0 6px;font-size:18px;color:#8d887d}
-#menu .cab,#menu .srv{display:flex;justify-content:space-between;gap:8px}
-#menu .cab{font-size:11px;color:#8d887d;padding:0 10px 4px}
-#menu #lista{flex:1;overflow:auto;touch-action:pan-y}
-#menu #lista .srv{width:100%;text-align:left;margin-bottom:3px;background:#ffffff0a}
-#menu .verde{background:#5c7a2f;color:#fff;font-weight:700}
-#menu footer{min-height:18px;padding:3px 10px;background:#151512;color:#e0a45a}
+est.textContent=`#carga,#lobby{display:none!important}#arsenal{z-index:30!important}
+#menu{position:absolute;inset:0;z-index:20;overflow:auto;touch-action:pan-y;color:#f1ede4;font:14px system-ui,sans-serif;background:linear-gradient(160deg,#17251c,#101318 60%,#2a1712);padding:12px;box-sizing:border-box}
+#menu *{box-sizing:border-box}
+#menu h1{margin:0 0 10px;text-align:center;font-size:24px;letter-spacing:3px}#menu h1 span{color:#ff6a45}
+#menu .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;max-width:760px;margin:0 auto}
+#menu .cartao{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff1f}
+#menu button,#menu input{position:static;transform:none;width:100%;height:auto;min-width:0;margin:0;padding:10px;font:inherit;color:inherit;border:0;border-radius:9px;background:#ffffff1a;box-shadow:none;text-shadow:none}
+#menu input{user-select:text;-webkit-user-select:text;text-align:center}
+#menu .forte{background:#d94a2b;font-weight:800}#menu .verde{background:#4f7d38;font-weight:800}
+#menu .linha{display:flex;gap:6px}#menu .nome{max-width:760px;margin:0 auto 10px}
+#menu p{margin:8px auto 0;text-align:center;color:#f0b56a;min-height:18px}
 #menu [hidden]{display:none!important}`;
 document.head.append(est);
 const m=document.createElement('div');m.id='menu';
-m.innerHTML=`<header><b>SOBREVIVÊNCIA</b><span>JOGAR</span><input id="mnome" maxlength="12" placeholder="Seu nome"></header>
-<main><nav><button data-a="serv" class="on">SERVIDORES</button><button data-a="amigos">AMIGOS</button><button data-a="treino">TREINO</button></nav>
-<aside><div data-v="serv" style="display:contents"><input id="busca" placeholder="Buscar..."><button id="cheios">☐ Ocultar cheios</button><button id="matual">↻ Atualizar</button></div>
-<div data-v="amigos" style="display:contents" hidden><input id="mcod" maxlength="8" placeholder="Código"><button id="mentrar" class="verde">Entrar</button><button id="mpriv">Criar sala privada</button></div>
-<div data-v="treino" style="display:contents" hidden><button id="mtreino" class="verde">Começar treino</button></div>
-<div data-v="sala" style="display:contents" hidden><button id="mcomecar" class="verde">Começar partida</button><button id="mconvite">Convidar</button><button id="msair">Sair da sala</button></div></aside>
-<section><h3 id="mtit">ENCONTRAR SERVIDOR</h3><div class="cab"><span>NOME</span><span>JOGADORES</span></div><div id="lista"></div></section></main><footer></footer>`;
+m.innerHTML=`<h1>BATTLE<span>GROUNDS</span></h1><div class="nome"><input id="mnome" maxlength="12" placeholder="Seu nome"></div>
+<div class="grade" id="mfora">
+<div class="cartao"><b>🎯 ÁREA DE TESTE</b><small>Pedra, Rifle e Escopeta</small><button id="mtreino" class="forte">JOGAR</button><button id="marsenal">🎨 Editor de armas</button><button id="mhud">🎮 Editor de controles</button></div>
+<div class="cartao"><b>👥 SALAS TEMPORÁRIAS</b><button id="mpub" class="verde">Criar sala pública</button><button id="mpriv">Criar sala privada</button><div class="linha"><input id="mcod" maxlength="8" placeholder="Código"><button id="mentrar">Entrar</button></div></div>
+<div class="cartao"><b>🌐 SALAS ABERTAS</b><div id="mlista" style="display:grid;gap:6px"></div><button id="matual">↻ Atualizar</button></div></div>
+<div class="grade" id="msala" hidden><div class="cartao"><b id="mtit"></b><button id="mcomecar" class="forte">Começar partida</button><button id="mconvite">Convidar</button><button id="msair">Sair da sala</button></div></div><p></p>`;
 tudo.append(m);
 m.addEventListener('keydown',e=>e.stopPropagation());
-const $m=s=>m.querySelector(s);
-let aba='serv',ocultar=false;
-const nome=$m('#mnome');nome.value=q('#nome').value;nome.oninput=()=>q('#nome').value=nome.value;
+const $m=s=>m.querySelector(s),nome=$m('#mnome');
+nome.value=q('#nome').value;nome.oninput=()=>q('#nome').value=nome.value;
 function lista(){
-  const l=$m('#lista'),busca=$m('#busca').value.toLowerCase();l.textContent='';
-  const linha=(a,b,fn)=>{const x=document.createElement(fn?'button':'div');x.className='srv';for(const t of[a,b]){const s=document.createElement('span');s.textContent=t;x.append(s)}if(fn)x.onclick=fn;l.append(x)};
-  if(aba!=='serv')return;
-  const abertos={};q('#salas').querySelectorAll('button').forEach(b=>abertos[b.dataset.n]=b);
-  for(let n=0;n<4;n++){
-    const b=abertos[n],nomeS='BR-00'+(n+1);
-    const [quem,vagas]=b?b.textContent.split(' · '):['','vazio'];
-    if(!(nomeS+' '+quem).toLowerCase().includes(busca)||(ocultar&&b&&b.disabled))continue;
-    linha(b?nomeS+' · '+quem:nomeS,vagas,()=>b?b.click():window.Servidores&&Servidores.abrir(n));
-  }
+  const l=$m('#mlista');l.textContent='';
+  q('#salas').querySelectorAll('button').forEach(b=>{const x=document.createElement('button');x.textContent=b.textContent;x.disabled=b.disabled;x.onclick=()=>b.click();l.append(x)});
+  if(!l.children.length)l.textContent=q('#salas').textContent||'Nenhuma sala aberta';
 }
-function tela(){
-  const emSala=q('#deixar').style.display!=='none',v=emSala?'sala':aba;
-  m.querySelectorAll('[data-v]').forEach(d=>{d.hidden=d.dataset.v!==v;d.style.display=d.hidden?'none':'contents'});
-  $m('#mtit').textContent=emSala?q('#modo').textContent:{serv:'ENCONTRAR SERVIDOR',amigos:'JOGAR COM AMIGOS',treino:'TREINO SOLO'}[aba];
-  $m('.cab').hidden=v!=='serv';$m('#lista').hidden=v!=='serv';
-  $m('footer').textContent=q('#msg').textContent;
-  nome.disabled=emSala;
-}
-m.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{aba=b.dataset.a;m.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));tela();lista();if(aba==='serv')q('#atualizar').click()});
 const liga=(meu,deles)=>$m(meu).onclick=()=>q(deles).click();
 liga('#matual','#atualizar');liga('#mpriv','#criarPriv');liga('#mtreino','#jogar');liga('#mcomecar','#jogar');liga('#mconvite','#criarPriv');liga('#msair','#deixar');
-$m('#mentrar').onclick=()=>{q('#codigo').value=$m('#mcod').value;q('#entrarCod').click()};
-$m('#busca').oninput=lista;
-$m('#cheios').onclick=e=>{ocultar=!ocultar;e.target.textContent=(ocultar?'☑':'☐')+' Ocultar cheios';lista()};
-const times=lobbyV.querySelector('#times');
-if(times){times.remove()}
-new MutationObserver(lista).observe(q('#salas'),{childList:true,subtree:true,characterData:true});
-setInterval(()=>{m.style.display=lobbyV.style.display==='none'?'none':'flex';tela()},250);
-if(q('#codigo').value){$m('#mcod').value=q('#codigo').value;$m('[data-a="amigos"]').click()}
-tela();lista();setTimeout(()=>q('#atualizar').click(),800);
-})();
-
-// nuvem (Supabase): mundo e inventário
-(()=>{
-const C=window.SUPABASE;if(!C||!C.url||!window.supabase)return;
-const db=window.supabase.createClient(C.url,C.chave);let login=null;
-const entrarConta=()=>login??=(async()=>{
-  const{data}=await db.auth.getSession();if(data.session)return data.session.user.id;
-  const r=await db.auth.signInAnonymously();if(r.error)throw r.error;return r.data.user.id;
-})().catch(e=>{login=null;throw e});
-const ok=r=>{if(r.error)throw r.error;return r.data};
-window.Nuvem={
-  async lerMundo(chave){await entrarConta();const d=ok(await db.from('mundo').select('pecas').eq('chave',chave).maybeSingle());return d&&d.pecas},
-  async salvarMundo(chave,pecas){await entrarConta();ok(await db.from('mundo').upsert({chave,pecas,atualizado:new Date().toISOString()}))}
+$m('#mpub').onclick=()=>{
+  const usadas=[...q('#salas').querySelectorAll('button')].map(b=>+b.dataset.n);
+  const n=[0,1,2,3,4,5].find(i=>!usadas.includes(i));
+  n===undefined?$m('p').textContent='Salas públicas cheias: crie uma privada':window.Servidores&&Servidores.abrir(n);
 };
-let atual='',carregado=false,gravado='',ocupado=false;
-const pacote=()=>({madeira,rocha,graveto,flechas,fome,sede,ferr:[...ferr],tem:[...tem],balas:[4,5,8].map(t=>armas[t-4].pente)});
-function aplicar(d){
-  madeira=+d.madeira||0;rocha=+d.rocha||0;graveto=+d.graveto||0;flechas=+d.flechas||0;
-  fome=d.fome??100;sede=d.sede??100;
-  (d.ferr||[]).forEach(f=>ferr.add(f));(d.tem||[]).forEach(t=>tem.add(t));
-  [4,5,8].forEach((t,i)=>{if(d.balas)armas[t-4].pente=d.balas[i]});
-  barra();icone();mostrar();estado();
-}
-setInterval(async()=>{
-  const s=new URLSearchParams(location.search).get('sala')||'';
-  if(ocupado||!/^pub[0-3]$/.test(s))return;
-  ocupado=true;
-  try{
-    const usuario=await entrarConta();
-    if(s!==atual){atual=s;carregado=false;gravado=''}
-    if(!carregado){
-      const d=ok(await db.from('inventario').select('dados').eq('servidor',s).maybeSingle());
-      if(d){aplicar(d.dados);dizer('Inventário carregado')}
-      carregado=true;
-    }else if(vida>0){
-      const dados=pacote(),txt=JSON.stringify(dados);
-      if(txt!==gravado){ok(await db.from('inventario').upsert({usuario,servidor:s,dados}));gravado=txt}
-    }
-  }catch(e){console.warn('nuvem:',e.message)}
-  ocupado=false;
-},5000);
+$m('#mentrar').onclick=()=>{q('#codigo').value=$m('#mcod').value;q('#entrarCod').click()};
+$m('#marsenal').onclick=()=>[...lobbyV.querySelectorAll('#abas button')].find(b=>b.textContent==='ARSENAL')?.click();
+$m('#mhud').onclick=()=>{q('#jogar').click();document.getElementById('hudbtn')?.click()};
+new MutationObserver(lista).observe(q('#salas'),{childList:true,subtree:true,characterData:true});
+setInterval(()=>{
+  const sala=q('#deixar').style.display!=='none';
+  m.style.display=lobbyV.style.display==='none'?'none':'block';
+  $m('#mfora').hidden=sala;$m('#msala').hidden=!sala;nome.disabled=sala;
+  $m('#mtit').textContent=q('#modo').textContent;
+  $m('#mcomecar').disabled=q('#jogar').disabled;
+  $m('p').textContent=q('#msg').textContent;
+},250);
+$m('#mcod').value=q('#codigo').value;
+lista();setTimeout(()=>q('#atualizar').click(),800);
 })();
 
 // colisão com troncos e rochas
@@ -3077,8 +2999,9 @@ setInterval(async()=>{
 function perder(){
   fome=sede=100;estado();
   if(madeira||rocha||graveto||flechas||ferr.size){madeira=rocha=graveto=flechas=0;ferr.clear();grade.fill('');mostrar();desenhar()}
-  if(![4,5,7,8].some(t=>tem.has(t)))return;
-  [4,5,7,8].forEach(t=>tem.delete(t));barra();escolher(6);
+  armas[0].pente=armas[0].max;armas[1].pente=armas[1].max;
+  if(!tem.has(7))return;
+  tem.delete(7);barra();escolher(6);
 }
 const renascer0=renascer;renascer=()=>{renascer0();perder()};
 setInterval(()=>{if(vida<=0)perder()},200);

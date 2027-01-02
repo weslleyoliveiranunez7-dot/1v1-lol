@@ -6,11 +6,8 @@ const ARMAS={4:{dano:30,espera:120,alc:125},5:{dano:96,espera:700,alc:23},6:{dan
 const url=new URL(location.href);
 let peer=null,conn=null,host=false,pronto=false,id=0,sala='',morto=false,S=null,geracao=0,busca=null;
 const peles=new Map(),COR=/^#[0-9a-f]{6}$/i;let reserva=new Map(),ultimo=0,trocando=false;
-const rivais=new Map(),enviado=new Map(),bots=alvos.slice();
+const rivais=new Map(),enviado=new Map();
 
-// ---------- bots só no treino ----------
-const botsLigados=v=>bots.forEach(a=>{a.m.visible=false;a.volta=v?0:Infinity;a.hp=100});
-botsLigados(false);
 
 // ---------- interface ----------
 const css=document.createElement('style');
@@ -329,7 +326,7 @@ function voltar(texto){trocando=false;reserva.clear();zerar();delete document.bo
 function dentro(chave){
   Carga.esconder(500);sala=chave;pronto=true;document.activeElement&&document.activeElement.blur();
   url.searchParams.set('sala',chave);history.replaceState(null,'',url);
-  convite.style.display=sair.style.display='grid';botsLigados(false);
+  convite.style.display=sair.style.display='grid';
 }
 function criar(publica,n=0){
   if(!temRede())return;soltar();msg('');Carga.mostrar('Criando sala...');
@@ -397,7 +394,7 @@ el('#criarPub').onclick=()=>criar(true);
 el('#criarPriv').onclick=()=>sala?convite.onclick():criar(false);
 el('#entrarCod').onclick=()=>{const c=el('#codigo').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');c?entrar(c):msg('Digite o código')};
 el('#atualizar').onclick=procurar;
-el('#jogar').onclick=()=>{if(sala){if(host)novaRodada();return}Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='grid';botsLigados(true)};
+el('#jogar').onclick=()=>{if(sala){if(host)novaRodada();return}Carga.mostrar('Preparando treino...');Carga.esconder(1800);soltar();lobby.style.display='none';sair.style.display='grid';};
 
 setInterval(()=>{
   if(!pronto)return;
