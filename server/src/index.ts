@@ -1,6 +1,7 @@
 import { createEndpoint, createRouter, defineRoom, defineServer, matchMaker } from 'colyseus';
 import { MAX_JOGADORES, SERVIDORES } from '../../shared/src/index.ts';
 import { WorldRoom } from './rooms/WorldRoom.ts';
+import { CICLO } from './world/ciclo.ts';
 
 const porta = Number(process.env.PORT) || 2567;
 const servidor = defineServer({
@@ -10,7 +11,7 @@ const servidor = defineServer({
       const salas = await matchMaker.query({ name: 'mundo' });
       return SERVIDORES.map(id => {
         const s = salas.find(r => r.metadata?.id === id);
-        return { id, sala: s?.roomId ?? null, jogadores: s?.clients ?? 0, max: MAX_JOGADORES };
+        return { id, ciclo: CICLO, sala: s?.roomId ?? null, jogadores: s?.clients ?? 0, max: MAX_JOGADORES };
       });
     }),
   }),
