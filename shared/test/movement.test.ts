@@ -22,4 +22,4 @@ test('desliza ao agachar correndo', () => {
   const e = rodar(novoEstado(), { frente: 1, correr: true }, 60);
   assert.ok(passo(e, { ...parado, agachar: true }, 1 / 60).desliza > 0);
 });
-test('não sai do mapa', () => assert.equal(rodar(novoEstado(), { frente: 1 }, 3000).z, 200));
+test('não sai do mapa', () => assert.equal(rodar(novoEstado(), { frente: 1 }, 9000).z, 1024));
